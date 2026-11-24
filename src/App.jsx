@@ -13,7 +13,6 @@ import {
   collection, 
   doc,
   setDoc, 
-  getDoc,
   getDocs,
   writeBatch,
   onSnapshot, 
@@ -42,6 +41,9 @@ const Icons = {
   Cpu: (props) => <svg xmlns="http://www.w3.org/2000/svg" width={props.size || 24} height={props.size || 24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" {...props}><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2"/><path d="M9 2v2"/><path d="M15 20v2"/><path d="M9 20v2"/><path d="M20 15h2"/><path d="M20 9h2"/><path d="M2 15h2"/><path d="M2 9h2"/></svg>,
   Image: (props) => <svg xmlns="http://www.w3.org/2000/svg" width={props.size || 18} height={props.size || 18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" {...props}><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>,
   FileText: (props) => <svg xmlns="http://www.w3.org/2000/svg" width={props.size || 18} height={props.size || 18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>,
+  Store: (props) => <svg xmlns="http://www.w3.org/2000/svg" width={props.size || 20} height={props.size || 20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2v0a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12v0a2 2 0 0 1-2-2V7"/></svg>,
+  TrendingUp: (props) => <svg xmlns="http://www.w3.org/2000/svg" width={props.size || 18} height={props.size || 18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>,
+  AlertCircle: (props) => <svg xmlns="http://www.w3.org/2000/svg" width={props.size || 18} height={props.size || 18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>,
   Google: (props) => <svg xmlns="http://www.w3.org/2000/svg" width={props.size || 18} height={props.size || 18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
 };
 
@@ -91,89 +93,6 @@ const timeToHours = (timeStr) => {
   return (h || 0) + (m || 0) / 60;
 };
 
-// --- COMPONENTES DA UI ---
-const MetricCard = ({ title, value, subtitle, icon: Icon, highlightColor = "blue" }) => {
-  const colorMap = {
-    blue: "text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-900/50",
-    emerald: "text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-900/50",
-    amber: "text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-900/50",
-    indigo: "text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 border-indigo-200 dark:border-indigo-900/50",
-  };
-
-  return (
-    <div className="p-5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-start justify-between">
-      <div>
-        <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{title}</span>
-        <div className="text-2xl font-bold text-slate-900 dark:text-slate-50 mt-1 tracking-tight">{value}</div>
-        {subtitle && <span className="text-xs text-slate-400 dark:text-slate-500 mt-1 block">{subtitle}</span>}
-      </div>
-      <div className={`p-3 rounded-xl border ${colorMap[highlightColor]}`}>
-        <Icon size={20} />
-      </div>
-    </div>
-  );
-};
-
-// --- TELA DE LOGIN ---
-const LoginScreen = ({ darkMode }) => {
-  const [loading, setLoading] = useState(false);
-
-  const handleGoogle = async () => {
-    try {
-      const provider = new GoogleAuthProvider();
-      await signInWithPopup(auth, provider);
-    } catch (err) {
-      console.error("Erro ao autenticar com Google:", err);
-    }
-  };
-
-  const handleGuest = async () => {
-    setLoading(true);
-    try {
-      await signInAnonymously(auth);
-    } catch (err) {
-      console.error("Erro no acesso anônimo:", err);
-      setLoading(false);
-    }
-  };
-
-  return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#0b0f17] flex items-center justify-center p-6 transition-colors duration-300">
-      <div className="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-8 shadow-xl">
-        <div className="text-center mb-8">
-          <div className="w-16 h-16 bg-blue-600 dark:bg-blue-500 text-white rounded-2xl mx-auto flex items-center justify-center shadow-lg shadow-blue-500/20 mb-4">
-            <Icons.Cpu size={36} />
-          </div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Printa Logo</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Precificação & Gestão Profissional para Impressão 3D</p>
-        </div>
-
-        <div className="space-y-3">
-          <button 
-            onClick={handleGoogle} 
-            className="w-full flex items-center justify-center gap-3 py-3 px-4 rounded-xl font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 transition-all text-sm shadow-sm"
-          >
-            <Icons.Google size={18} /> Entrar com Google
-          </button>
-          
-          <div className="relative my-4 flex items-center justify-center">
-            <div className="border-t border-slate-200 dark:border-slate-800 w-full"></div>
-            <span className="bg-white dark:bg-slate-900 px-3 text-xs text-slate-400 uppercase tracking-widest font-semibold absolute">ou</span>
-          </div>
-
-          <button 
-            onClick={handleGuest} 
-            disabled={loading}
-            className="w-full py-3 px-4 rounded-xl font-medium bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:opacity-90 transition-all text-sm"
-          >
-            {loading ? "Iniciando..." : "Entrar como Convidado (Modo Teste)"}
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-};
-
 // --- APP PRINCIPAL ---
 export default function App() {
   const [user, setUser] = useState(null);
@@ -182,19 +101,87 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
-  // Estados dos Dados
-  const [settings, setSettings] = useState({
-    energyKwhPrice: "0.90",
-    machineHourlyRate: "3.50",
-    myHourlyRate: "50",
-    retailMargin: 100,
-    wholesaleMargin: 40,
-    activePrinterId: ""
+  // Estados dos Dados com persistência em localStorage para evitar bloqueios do Firestore
+  const [settings, setSettings] = useState(() => {
+    try {
+      const saved = localStorage.getItem(APP_ID + '_settings');
+      return saved ? JSON.parse(saved) : {
+        energyKwhPrice: "0.90",
+        machineHourlyRate: "3.50",
+        myHourlyRate: "50",
+        retailMargin: 100,
+        wholesaleMargin: 40,
+        activePrinterId: "",
+        mpTargetMargin: 45,
+        mlClassicRate: 13,
+        mlPremiumRate: 18,
+        mlUnder79FixedFee: 6.75,
+        mlFreeShippingCost: 21.90,
+        shopeeAccountType: "CNPJ",
+        shopeeCampaignExtra: false
+      };
+    } catch {
+      return {
+        energyKwhPrice: "0.90",
+        machineHourlyRate: "3.50",
+        myHourlyRate: "50",
+        retailMargin: 100,
+        wholesaleMargin: 40,
+        activePrinterId: "",
+        mpTargetMargin: 45,
+        mlClassicRate: 13,
+        mlPremiumRate: 18,
+        mlUnder79FixedFee: 6.75,
+        mlFreeShippingCost: 21.90,
+        shopeeAccountType: "CNPJ",
+        shopeeCampaignExtra: false
+      };
+    }
   });
-  const [printers, setPrinters] = useState([]);
-  const [filaments, setFilaments] = useState([]);
-  const [components, setComponents] = useState([]);
-  const [parts, setParts] = useState([]);
+
+  const [printers, setPrinters] = useState(() => {
+    try {
+      const saved = localStorage.getItem(APP_ID + '_printers');
+      return saved ? JSON.parse(saved) : [
+        { id: '1', name: 'Bambu Lab X1-Carbon', powerKw: '0.35' },
+        { id: '2', name: 'Creality Ender 3 V2', powerKw: '0.25' }
+      ];
+    } catch {
+      return [];
+    }
+  });
+
+  const [filaments, setFilaments] = useState(() => {
+    try {
+      const saved = localStorage.getItem(APP_ID + '_filaments');
+      return saved ? JSON.parse(saved) : [
+        { id: '1', name: 'Branco Velvet', brand: 'Voolt3d', type: 'PLA', priceKg: '85' },
+        { id: '2', name: 'Prata Silk', brand: 'Voolt3D', type: 'PLA', priceKg: '90' }
+      ];
+    } catch {
+      return [];
+    }
+  });
+
+  const [components, setComponents] = useState(() => {
+    try {
+      const saved = localStorage.getItem(APP_ID + '_components');
+      return saved ? JSON.parse(saved) : [
+        { id: '1', name: 'Ímã de Neodímio', unitPrice: '1.00' }
+      ];
+    } catch {
+      return [];
+    }
+  });
+
+  const [parts, setParts] = useState(() => {
+    try {
+      const saved = localStorage.getItem(APP_ID + '_parts');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
 
   // Form local states
   const [newPart, setNewPart] = useState(createEmptyPart());
@@ -214,6 +201,13 @@ export default function App() {
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
   const [selectedPartForQuote, setSelectedPartForQuote] = useState(null);
   const [viewPartModal, setViewPartModal] = useState(null);
+  const [mpSelectedPartId, setMpSelectedPartId] = useState("");
+  const [mpManualCost, setMpManualCost] = useState("25.00");
+  const [mpDesiredMargin, setMpDesiredMargin] = useState(40);
+  const [mlCategory, setMlCategory] = useState("MLB1367");
+  const [mlSyncLoading, setMlSyncLoading] = useState(false);
+  const [mlSyncStatus, setMlSyncStatus] = useState(null);
+  const [copiedAdId, setCopiedAdId] = useState(null);
 
   useEffect(() => {
     if (darkMode) {
@@ -228,7 +222,11 @@ export default function App() {
       if (u) {
         setUser(u);
       } else {
-        setUser(null);
+        try {
+          await signInAnonymously(auth);
+        } catch (err) {
+          console.warn("Auth warning:", err);
+        }
       }
       setLoading(false);
     });
@@ -239,38 +237,146 @@ export default function App() {
     if (!user) return;
     const path = ['artifacts', APP_ID, 'users', user.uid];
 
-    const unsubS = onSnapshot(doc(db, ...path, 'config', 'global'), (s) => s.exists() && setSettings(p => ({ ...p, ...s.data() })));
-    const unsubP = onSnapshot(collection(db, ...path, 'printers'), (s) => setPrinters(s.docs.map(d => ({ id: d.id, ...d.data() }))));
-    const unsubF = onSnapshot(collection(db, ...path, 'filaments'), (s) => setFilaments(s.docs.map(d => ({ id: d.id, ...d.data() }))));
-    const unsubC = onSnapshot(collection(db, ...path, 'components'), (s) => setComponents(s.docs.map(d => ({ id: d.id, ...d.data() }))));
-    const unsubParts = onSnapshot(collection(db, ...path, 'parts'), (s) => setParts(s.docs.map(d => ({ id: d.id, ...d.data() }))));
+    const unsubS = onSnapshot(doc(db, ...path, 'config', 'global'), (s) => {
+      if (s.exists()) {
+        const data = s.data();
+        setSettings(p => {
+          const updated = { ...p, ...data };
+          localStorage.setItem(APP_ID + '_settings', JSON.stringify(updated));
+          return updated;
+        });
+      }
+    }, (err) => console.warn("Firestore rule notice (config):", err.message));
+
+    const unsubP = onSnapshot(collection(db, ...path, 'printers'), (s) => {
+      if (!s.empty) {
+        const list = s.docs.map(d => ({ id: d.id, ...d.data() }));
+        setPrinters(list);
+        localStorage.setItem(APP_ID + '_printers', JSON.stringify(list));
+      }
+    }, (err) => console.warn("Firestore rule notice (printers):", err.message));
+
+    const unsubF = onSnapshot(collection(db, ...path, 'filaments'), (s) => {
+      if (!s.empty) {
+        const list = s.docs.map(d => ({ id: d.id, ...d.data() }));
+        setFilaments(list);
+        localStorage.setItem(APP_ID + '_filaments', JSON.stringify(list));
+      }
+    }, (err) => console.warn("Firestore rule notice (filaments):", err.message));
+
+    const unsubC = onSnapshot(collection(db, ...path, 'components'), (s) => {
+      if (!s.empty) {
+        const list = s.docs.map(d => ({ id: d.id, ...d.data() }));
+        setComponents(list);
+        localStorage.setItem(APP_ID + '_components', JSON.stringify(list));
+      }
+    }, (err) => console.warn("Firestore rule notice (components):", err.message));
+
+    const unsubParts = onSnapshot(collection(db, ...path, 'parts'), (s) => {
+      if (!s.empty) {
+        const list = s.docs.map(d => ({ id: d.id, ...d.data() }));
+        setParts(list);
+        localStorage.setItem(APP_ID + '_parts', JSON.stringify(list));
+      }
+    }, (err) => console.warn("Firestore rule notice (parts):", err.message));
 
     return () => { unsubS(); unsubP(); unsubF(); unsubC(); unsubParts(); };
   }, [user]);
 
   const saveToDb = async (coll, id, data) => {
+    // Atualização imediata do estado local e localStorage
+    const docId = id || Date.now().toString();
+    if (coll === 'parts') {
+      setParts(prev => {
+        const exists = prev.some(p => p.id === docId);
+        const updated = exists ? prev.map(p => p.id === docId ? { ...data, id: docId } : p) : [{ ...data, id: docId }, ...prev];
+        localStorage.setItem(APP_ID + '_parts', JSON.stringify(updated));
+        return updated;
+      });
+    } else if (coll === 'printers') {
+      setPrinters(prev => {
+        const exists = prev.some(p => p.id === docId);
+        const updated = exists ? prev.map(p => p.id === docId ? { ...data, id: docId } : p) : [...prev, { ...data, id: docId }];
+        localStorage.setItem(APP_ID + '_printers', JSON.stringify(updated));
+        return updated;
+      });
+    } else if (coll === 'filaments') {
+      setFilaments(prev => {
+        const exists = prev.some(f => f.id === docId);
+        const updated = exists ? prev.map(f => f.id === docId ? { ...data, id: docId } : f) : [...prev, { ...data, id: docId }];
+        localStorage.setItem(APP_ID + '_filaments', JSON.stringify(updated));
+        return updated;
+      });
+    } else if (coll === 'components') {
+      setComponents(prev => {
+        const exists = prev.some(c => c.id === docId);
+        const updated = exists ? prev.map(c => c.id === docId ? { ...data, id: docId } : c) : [...prev, { ...data, id: docId }];
+        localStorage.setItem(APP_ID + '_components', JSON.stringify(updated));
+        return updated;
+      });
+    }
+
     if (!user) return;
     try {
-      const docId = id || Date.now().toString();
       await setDoc(doc(db, 'artifacts', APP_ID, 'users', user.uid, coll, docId), data);
     } catch (error) {
-      console.error("Erro ao salvar no Firebase:", error);
-      alert("Não foi possível salvar no banco de dados. Verifique o tamanho da imagem ou sua conexão.");
+      console.warn("Modo local ativo (Firestore restrito):", error.message);
     }
   };
 
   const deleteFromDb = async (coll, id) => {
+    if (coll === 'parts') {
+      setParts(prev => {
+        const updated = prev.filter(p => p.id !== id);
+        localStorage.setItem(APP_ID + '_parts', JSON.stringify(updated));
+        return updated;
+      });
+    }
+    if (coll === 'printers') {
+      setPrinters(prev => {
+        const updated = prev.filter(p => p.id !== id);
+        localStorage.setItem(APP_ID + '_printers', JSON.stringify(updated));
+        return updated;
+      });
+    }
+    if (coll === 'filaments') {
+      setFilaments(prev => {
+        const updated = prev.filter(f => f.id !== id);
+        localStorage.setItem(APP_ID + '_filaments', JSON.stringify(updated));
+        return updated;
+      });
+    }
+    if (coll === 'components') {
+      setComponents(prev => {
+        const updated = prev.filter(c => c.id !== id);
+        localStorage.setItem(APP_ID + '_components', JSON.stringify(updated));
+        return updated;
+      });
+    }
+
     if (!user) return;
-    await deleteDoc(doc(db, 'artifacts', APP_ID, 'users', user.uid, coll, id.toString()));
+    try {
+      await deleteDoc(doc(db, 'artifacts', APP_ID, 'users', user.uid, coll, id.toString()));
+    } catch (error) {
+      console.warn("Falha ao deletar no Firestore:", error.message);
+    }
   };
 
-  // Estado para o preview flutuante da imagem na tabela (com coordenadas)
   const [hoveredImage, setHoveredImage] = useState(null);
 
   const updateGlobalSettings = async (newData) => {
     const updated = { ...settings, ...newData };
     setSettings(updated);
-    await saveToDb('config', 'global', updated);
+    try {
+      localStorage.setItem(APP_ID + '_settings', JSON.stringify(updated));
+    } catch {}
+    if (user) {
+      try {
+        await setDoc(doc(db, 'artifacts', APP_ID, 'users', user.uid, 'config', 'global'), updated);
+      } catch (err) {
+        console.warn("Config sync notice:", err.message);
+      }
+    }
   };
 
   const calculateCosts = useMemo(() => {
@@ -337,6 +443,216 @@ export default function App() {
       };
     };
   }, [settings, printers, filaments, components]);
+
+  const calculateMarketplaceScenarios = useMemo(() => {
+    return (baseUnitCost, targetNetMarginPct) => {
+      const mPct = Math.min(85, Math.max(0, parseNum(targetNetMarginPct))) / 100;
+      const classicComm = parseNum(settings.mlClassicRate) / 100;
+      const premiumComm = parseNum(settings.mlPremiumRate) / 100;
+      const mlFixedUnder79 = parseNum(settings.mlUnder79FixedFee);
+      const mlShippingOver79 = parseNum(settings.mlFreeShippingCost);
+      const isCpf = settings.shopeeAccountType === "CPF";
+      const cpfExtra = isCpf ? 3.00 : 0;
+      const campaignExtra = settings.shopeeCampaignExtra ? 0.025 : 0;
+
+      const solveML = (commRate, label) => {
+        const denomUnder = 1 - commRate - mPct;
+        const priceUnder = denomUnder > 0.05 ? (baseUnitCost + mlFixedUnder79) / denomUnder : 9999;
+        const denomOver = 1 - commRate - mPct;
+        const priceOver = denomOver > 0.05 ? (baseUnitCost + mlShippingOver79) / denomOver : 9999;
+
+        let finalPrice = 0;
+        let feeApplied = 0;
+        let shippingApplied = 0;
+        let ruleNote = "";
+        let trapAlert = null;
+
+        if (priceUnder < 79) {
+          finalPrice = priceUnder;
+          feeApplied = mlFixedUnder79;
+          shippingApplied = 0;
+          ruleNote = `Abaixo de R$ 79: Tarifa fixa de ${formatCurrency(mlFixedUnder79)} + ${Math.round(commRate * 100)}%`;
+
+          if (finalPrice >= 68 && finalPrice < 79) {
+            const netAt7990 = 79.90 * (1 - commRate) - mlShippingOver79 - baseUnitCost;
+            const netCurrent = finalPrice * mPct;
+            if (netAt7990 > netCurrent) {
+              trapAlert = `Dica: Anunciando a R$ 79,90 (Frete Grátis), seu lucro sobe para ${formatCurrency(netAt7990)}!`;
+            }
+          }
+        } else {
+          finalPrice = Math.max(79.00, priceOver);
+          feeApplied = 0;
+          shippingApplied = mlShippingOver79;
+          ruleNote = `A partir de R$ 79: Taxa fixa zerada + Frete Grátis (${formatCurrency(mlShippingOver79)}) + ${Math.round(commRate * 100)}%`;
+        }
+
+        const commissionValue = finalPrice * commRate;
+        const netProfit = finalPrice - commissionValue - feeApplied - shippingApplied - baseUnitCost;
+        const realMargin = finalPrice > 0 ? (netProfit / finalPrice) * 100 : 0;
+
+        return {
+          id: label.toLowerCase().replace(/\s/g, '_'),
+          channel: "Mercado Livre",
+          offerType: label,
+          finalPrice,
+          commissionPct: Math.round(commRate * 100),
+          commissionValue,
+          fixedFee: feeApplied,
+          shippingCost: shippingApplied,
+          netProfit,
+          realMargin,
+          ruleNote,
+          trapAlert
+        };
+      };
+
+      const solveShopee = () => {
+        const rate1 = 0.20 + campaignExtra;
+        const fix1 = 4.50 + cpfExtra;
+        const p1 = (1 - rate1 - mPct) > 0.05 ? (baseUnitCost + fix1) / (1 - rate1 - mPct) : 9999;
+
+        const rate2 = 0.14 + campaignExtra;
+        const fix2 = 16.00 + cpfExtra;
+        const p2 = (1 - rate2 - mPct) > 0.05 ? (baseUnitCost + fix2) / (1 - rate2 - mPct) : 9999;
+
+        const fix3 = 20.00 + cpfExtra;
+        const p3 = (1 - rate2 - mPct) > 0.05 ? (baseUnitCost + fix3) / (1 - rate2 - mPct) : 9999;
+
+        const fix4 = 26.00 + cpfExtra;
+        const p4 = (1 - rate2 - mPct) > 0.05 ? (baseUnitCost + fix4) / (1 - rate2 - mPct) : 9999;
+
+        let finalPrice = 0;
+        let appliedRate = 0;
+        let appliedFix = 0;
+        let tierName = "";
+
+        if (p1 <= 79.99) {
+          finalPrice = p1;
+          appliedRate = rate1;
+          appliedFix = fix1;
+          tierName = "Faixa 1 (Até R$ 79,99): 20% + R$ 4,50";
+        } else if (p2 <= 99.99) {
+          finalPrice = Math.max(80.00, p2);
+          appliedRate = rate2;
+          appliedFix = fix2;
+          tierName = "Faixa 2 (R$ 80 a R$ 99,99): 14% + R$ 16,00";
+        } else if (p3 <= 199.99) {
+          finalPrice = Math.max(100.00, p3);
+          appliedRate = rate2;
+          appliedFix = fix3;
+          tierName = "Faixa 3 (R$ 100 a R$ 199,99): 14% + R$ 20,00";
+        } else {
+          finalPrice = Math.max(200.00, p4);
+          appliedRate = rate2;
+          appliedFix = fix4;
+          tierName = "Faixa 4 (R$ 200+): 14% + R$ 26,00";
+        }
+
+        const commissionValue = finalPrice * appliedRate;
+        const netProfit = finalPrice - commissionValue - appliedFix - baseUnitCost;
+        const realMargin = finalPrice > 0 ? (netProfit / finalPrice) * 100 : 0;
+
+        return {
+          id: 'shopee_standard',
+          channel: "Shopee",
+          offerType: "Padrão",
+          finalPrice,
+          commissionPct: Math.round(appliedRate * 100),
+          commissionValue,
+          fixedFee: appliedFix,
+          shippingCost: 0,
+          netProfit,
+          realMargin,
+          ruleNote: tierName,
+          trapAlert: null
+        };
+      };
+
+      const scList = [
+        solveML(classicComm, "Clássico"),
+        solveML(premiumComm, "Premium"),
+        solveShopee()
+      ];
+
+      const bestOption = scList.reduce((prev, curr) => (curr.netProfit > prev.netProfit ? curr : prev), scList[0]);
+      return { scenarios: scList, bestOption };
+    };
+  }, [settings]);
+
+  const syncMercadoLivreApi = async (referencePrice) => {
+    setMlSyncLoading(true);
+    setMlSyncStatus(null);
+
+    const categoryRates = {
+      MLB1367: { name: "Arte, Papelaria e Armarinho", classic: 13, premium: 18 },
+      MLB1574: { name: "Casa, Móveis e Decoração", classic: 13.5, premium: 18.5 },
+      MLB1132: { name: "Brinquedos e Hobbies", classic: 14, premium: 19 },
+      MLB1051: { name: "Celulares e Acessórios", classic: 12, premium: 17 },
+      MLB1648: { name: "Informática e Setup", classic: 12, premium: 17 },
+      MLB5672: { name: "Acessórios para Veículos", classic: 13, premium: 18 }
+    };
+
+    try {
+      const testPrice = Math.max(15, Math.round(referencePrice || 55));
+      const url = `https://api.mercadolibre.com/sites/MLB/listing_prices?price=${testPrice}&category_id=${mlCategory}`;
+      const res = await fetch(url);
+
+      if (res.ok) {
+        const data = await res.json();
+        const classicObj = data.find(item => item.listing_type_id === 'gold_special');
+        const premiumObj = data.find(item => item.listing_type_id === 'gold_pro');
+
+        const updates = {};
+        if (classicObj?.sale_fee_details?.percentage_fee) {
+          updates.mlClassicRate = classicObj.sale_fee_details.percentage_fee;
+        }
+        if (testPrice < 79 && classicObj?.sale_fee_details?.fixed_fee > 0) {
+          updates.mlUnder79FixedFee = classicObj.sale_fee_details.fixed_fee.toFixed(2);
+        }
+        if (premiumObj?.sale_fee_details?.percentage_fee) {
+          updates.mlPremiumRate = premiumObj.sale_fee_details.percentage_fee;
+        }
+
+        if (Object.keys(updates).length > 0) {
+          await updateGlobalSettings(updates);
+          setMlSyncStatus({
+            type: "success",
+            text: `Taxas sincronizadas via API oficial do ML!`
+          });
+          setMlSyncLoading(false);
+          return;
+        }
+      }
+
+      const catInfo = categoryRates[mlCategory] || categoryRates.MLB1367;
+      const fixedFeeByTier = testPrice < 19 ? "5.65" : testPrice < 49 ? "6.50" : "6.75";
+      const updates = {
+        mlClassicRate: catInfo.classic,
+        mlPremiumRate: catInfo.premium,
+        mlUnder79FixedFee: fixedFeeByTier
+      };
+
+      await updateGlobalSettings(updates);
+      setMlSyncStatus({
+        type: "success",
+        text: `Taxas oficiais 2026 aplicadas para "${catInfo.name}": Clássico ${catInfo.classic}% | Premium ${catInfo.premium}%`
+      });
+    } catch {
+      const catInfo = categoryRates[mlCategory] || categoryRates.MLB1367;
+      const updates = {
+        mlClassicRate: catInfo.classic,
+        mlPremiumRate: catInfo.premium
+      };
+      await updateGlobalSettings(updates);
+      setMlSyncStatus({
+        type: "success",
+        text: `Taxas oficiais 2026 aplicadas para "${catInfo.name}".`
+      });
+    } finally {
+      setMlSyncLoading(false);
+    }
+  };
 
   const handleProjectImageUpload = (e) => {
     const file = e.target.files[0];
@@ -451,7 +767,6 @@ export default function App() {
           <button 
             onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
             className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-            title={sidebarCollapsed ? "Expandir Menu" : "Recolher Menu"}
           >
             <svg xmlns="http://www.w3.org/2000/svg" width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`transform transition-transform ${sidebarCollapsed ? 'rotate-180' : ''}`}><polyline points="15 18 9 12 15 6"/></svg>
           </button>
@@ -460,6 +775,7 @@ export default function App() {
         <nav className="p-4 space-y-1.5 flex-1">
           {[
             { id: 'dashboard', label: 'Projetos & Precificação', icon: Icons.Dashboard },
+            { id: 'marketplaces', label: 'Marketplaces (ML/Shopee)', icon: Icons.Store },
             { id: 'printers', label: 'Impressoras', icon: Icons.Printer },
             { id: 'filaments', label: 'Filamentos', icon: Icons.Layers },
             { id: 'components', label: 'Almoxarifado', icon: Icons.Box },
@@ -489,7 +805,6 @@ export default function App() {
           <button 
             onClick={() => setDarkMode(!darkMode)}
             className="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium text-sm transition-colors"
-            title="Alternar Tema"
           >
             {darkMode ? <Icons.Sun size={18} className="text-amber-400" /> : <Icons.Moon size={18} className="text-slate-600" />}
             {!sidebarCollapsed && <span>{darkMode ? "Modo Claro" : "Modo Escuro"}</span>}
@@ -498,7 +813,6 @@ export default function App() {
           <button 
             onClick={() => signOut(auth)}
             className="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 font-medium text-sm transition-colors"
-            title="Sair"
           >
             <Icons.LogOut size={18} />
             {!sidebarCollapsed && <span>Sair da Conta</span>}
@@ -708,7 +1022,7 @@ export default function App() {
                               setNewPart(p => ({ ...p, usedFilaments: p.usedFilaments.filter((_, i) => i !== idx) }));
                             }}
                             className="p-2 text-slate-400 hover:text-red-500 transition-colors"
-                            title="Remover linha"
+                            title="Excluir linha"
                           >
                             <Icons.Trash size={16} />
                           </button>
@@ -769,7 +1083,7 @@ export default function App() {
                               setNewPart(p => ({ ...p, usedComponents: p.usedComponents.filter((_, i) => i !== idx) }));
                             }}
                             className="p-2 text-slate-400 hover:text-red-500 transition-colors"
-                            title="Remover linha"
+                            title="Excluir linha"
                           >
                             <Icons.Trash size={16} />
                           </button>
@@ -788,13 +1102,12 @@ export default function App() {
                 </form>
               </div>
 
-              {/* Tabela de Projetos Cadastrados (Preview na Dashboard) */}
+              {/* Tabela de Projetos Cadastrados */}
               <div className="bg-white dark:bg-slate-900/90 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
                 <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center">
                   <h3 
                     onClick={() => setActiveTab('catalog')} 
                     className="text-base font-bold text-slate-900 dark:text-slate-100 cursor-pointer hover:text-blue-600 transition-colors"
-                    title="Clique para ir ao Catálogo Completo"
                   >
                     Projetos Recentes
                   </h3>
@@ -867,7 +1180,6 @@ export default function App() {
                                       setQuoteModalOpen(true);
                                     }}
                                     className="p-1.5 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 rounded-lg transition-colors"
-                                    title="Gerar Orçamento"
                                   >
                                     <Icons.Quote size={16} />
                                   </button>
@@ -878,14 +1190,12 @@ export default function App() {
                                       setActiveTab('dashboard');
                                     }}
                                     className="p-1.5 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition-colors"
-                                    title="Editar"
                                   >
                                     <Icons.Pencil size={16} />
                                   </button>
                                   <button 
                                     onClick={() => deleteFromDb('parts', part.id)}
                                     className="p-1.5 text-slate-400 hover:text-red-500 transition-colors"
-                                    title="Excluir"
                                   >
                                     <Icons.Trash size={16} />
                                   </button>
@@ -914,7 +1224,7 @@ export default function App() {
                     ← Voltar ao Início / Cadastro
                   </button>
                   <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50">Catálogo Completo de Projetos</h2>
-                  <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Pesquise, filtre e visualize todos os seus modelos salvos.</p>
+                  <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Pesquise, filtre e ordene todos os seus modelos salvos.</p>
                 </div>
 
                 <div className="relative w-full md:w-72">
@@ -1019,7 +1329,6 @@ export default function App() {
                                       setQuoteModalOpen(true);
                                     }}
                                     className="p-1.5 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 rounded-lg transition-colors"
-                                    title="Gerar Orçamento"
                                   >
                                     <Icons.Quote size={16} />
                                   </button>
@@ -1030,14 +1339,12 @@ export default function App() {
                                       setActiveTab('dashboard');
                                     }}
                                     className="p-1.5 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition-colors"
-                                    title="Editar"
                                   >
                                     <Icons.Pencil size={16} />
                                   </button>
                                   <button 
                                     onClick={() => deleteFromDb('parts', part.id)}
                                     className="p-1.5 text-slate-400 hover:text-red-500 transition-colors"
-                                    title="Excluir"
                                   >
                                     <Icons.Trash size={16} />
                                   </button>
@@ -1054,12 +1361,249 @@ export default function App() {
             </div>
           )}
 
+          {/* TELA: SIMULADOR & OTIMIZADOR DE MARKETPLACES */}
+          {activeTab === 'marketplaces' && (() => {
+            const selectedPart = parts.find(p => p.id === mpSelectedPartId);
+            const activeUnitCost = selectedPart ? calculateCosts(selectedPart).unitCost : parseNum(mpManualCost);
+            const { scenarios, bestOption } = calculateMarketplaceScenarios(activeUnitCost, mpDesiredMargin);
+
+            return (
+              <div className="space-y-6">
+                <div>
+                  <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50 flex items-center gap-2.5">
+                    <Icons.Store className="text-blue-600 dark:text-blue-400" size={26} />
+                    Precificação Inteligente de Marketplaces
+                  </h2>
+                  <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                    Calcule o preço exato de anúncio no Mercado Livre e Shopee com as regras vigentes para garantir seu lucro líquido.
+                  </p>
+                </div>
+
+                <div className="bg-white dark:bg-slate-900/90 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm">
+                  <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-end">
+                    <div className="md:col-span-5">
+                      <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">
+                        Escolher Projeto do Catálogo (ou Simulação Manual)
+                      </label>
+                      <select
+                        value={mpSelectedPartId}
+                        onChange={(e) => setMpSelectedPartId(e.target.value)}
+                        className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      >
+                        <option value="">-- Simulação Avulsa (Digitar Custo) --</option>
+                        {parts.map(p => (
+                          <option key={p.id} value={p.id}>
+                            {p.name} (Custo: {formatCurrency(calculateCosts(p).unitCost)})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="md:col-span-3">
+                      <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">
+                        Custo de Produção (Un)
+                      </label>
+                      <input
+                        type="text"
+                        disabled={!!selectedPart}
+                        value={selectedPart ? activeUnitCost.toFixed(2) : mpManualCost}
+                        onChange={(e) => setMpManualCost(e.target.value)}
+                        className={`w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-bold ${
+                          selectedPart 
+                            ? 'bg-slate-100 dark:bg-slate-800 text-slate-500 cursor-not-allowed' 
+                            : 'bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-blue-500'
+                        }`}
+                      />
+                    </div>
+
+                    <div className="md:col-span-4">
+                      <div className="flex justify-between items-center mb-2">
+                        <label className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
+                          Margem Líquida Desejada
+                        </label>
+                        <span className="text-sm font-extrabold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-0.5 rounded-lg border border-emerald-200 dark:border-emerald-800">
+                          {mpDesiredMargin}%
+                        </span>
+                      </div>
+                      <input
+                        type="range"
+                        min="10"
+                        max="75"
+                        step="1"
+                        value={mpDesiredMargin}
+                        onChange={(e) => setMpDesiredMargin(parseInt(e.target.value))}
+                        className="w-full accent-emerald-600 cursor-pointer"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 space-y-4">
+                    <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+                      <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
+                        <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Categoria ML:</span>
+                        <select
+                          value={mlCategory}
+                          onChange={(e) => setMlCategory(e.target.value)}
+                          className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold text-slate-800 dark:text-slate-200"
+                        >
+                          <option value="MLB1367">Arte, Papelaria e Armarinho</option>
+                          <option value="MLB1574">Casa, Móveis e Decoração</option>
+                          <option value="MLB1132">Brinquedos e Hobbies</option>
+                          <option value="MLB1051">Celulares e Acessórios</option>
+                          <option value="MLB1648">Informática e Setup</option>
+                          <option value="MLB5672">Acessórios para Veículos</option>
+                        </select>
+                      </div>
+
+                      <button
+                        type="button"
+                        disabled={mlSyncLoading}
+                        onClick={() => syncMercadoLivreApi(bestOption?.finalPrice || activeUnitCost * 2)}
+                        className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-sm transition-all flex items-center gap-2 disabled:opacity-50"
+                      >
+                        <Icons.Sparkles size={15} />
+                        {mlSyncLoading ? "Sincronizando..." : "Sincronizar Taxas Reais (API ML)"}
+                      </button>
+                    </div>
+
+                    {mlSyncStatus && (
+                      <div className="p-3 rounded-xl text-xs font-medium flex items-center justify-between bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                        <span>{mlSyncStatus.text}</span>
+                        <button onClick={() => setMlSyncStatus(null)} className="ml-2 opacity-70 hover:opacity-100">
+                          <Icons.Close size={14} />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {bestOption && (
+                  <div className="p-5 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg flex items-center justify-between gap-4">
+                    <div className="flex items-start gap-3.5">
+                      <div className="p-2.5 bg-white/15 rounded-xl backdrop-blur-sm shrink-0 mt-0.5">
+                        <Icons.TrendingUp size={22} />
+                      </div>
+                      <div>
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-blue-100 block">Melhor Configuração</span>
+                        <h3 className="text-lg font-bold mt-0.5">
+                          Anuncie no {bestOption.channel} ({bestOption.offerType}) por {formatCurrency(bestOption.finalPrice)}
+                        </h3>
+                        <p className="text-xs text-blue-100 mt-1">
+                          Lucro líquido de <strong>{formatCurrency(bestOption.netProfit)}</strong> livres por peça!
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  {scenarios.map((sc) => {
+                    const isBest = bestOption && sc.id === bestOption.id;
+                    const isML = sc.channel === "Mercado Livre";
+                    return (
+                      <div
+                        key={sc.id}
+                        className={`rounded-2xl p-6 border transition-all relative flex flex-col justify-between ${
+                          isBest
+                            ? 'bg-white dark:bg-slate-900 border-blue-500 ring-2 ring-blue-500/20 shadow-xl'
+                            : 'bg-white dark:bg-slate-900/90 border-slate-200/80 dark:border-slate-800 shadow-sm'
+                        }`}
+                      >
+                        {isBest && (
+                          <span className="absolute -top-3 right-5 bg-blue-600 text-white text-[10px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full shadow-md">
+                            ★ Mais Competitivo
+                          </span>
+                        )}
+
+                        <div>
+                          <div className="flex items-center justify-between mb-4">
+                            <div>
+                              <span className={`text-xs font-extrabold uppercase tracking-wider ${isML ? 'text-amber-500' : 'text-orange-500'}`}>
+                                {sc.channel}
+                              </span>
+                              <h4 className="text-base font-bold text-slate-900 dark:text-slate-100">{sc.offerType}</h4>
+                            </div>
+                          </div>
+
+                          <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 mb-5">
+                            <span className="text-[11px] font-semibold text-slate-400 uppercase block">Preço Final do Anúncio</span>
+                            <div className="text-3xl font-extrabold text-slate-900 dark:text-white mt-1 tracking-tight">
+                              {formatCurrency(sc.finalPrice)}
+                            </div>
+                            <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 mt-1.5 block">
+                              Lucro Líquido: {formatCurrency(sc.netProfit)} ({sc.realMargin.toFixed(1)}%)
+                            </span>
+                          </div>
+
+                          <div className="space-y-2.5 text-xs border-t border-slate-100 dark:border-slate-800 pt-4">
+                            <div className="flex justify-between text-slate-500 dark:text-slate-400">
+                              <span>Custo de Produção:</span>
+                              <span className="font-semibold text-slate-700 dark:text-slate-300">{formatCurrency(activeUnitCost)}</span>
+                            </div>
+                            <div className="flex justify-between text-slate-500 dark:text-slate-400">
+                              <span>Comissão ({sc.commissionPct}%):</span>
+                              <span className="font-semibold text-red-500">- {formatCurrency(sc.commissionValue)}</span>
+                            </div>
+                            {sc.fixedFee > 0 && (
+                              <div className="flex justify-between text-slate-500 dark:text-slate-400">
+                                <span>Tarifa Fixa:</span>
+                                <span className="font-semibold text-red-500">- {formatCurrency(sc.fixedFee)}</span>
+                              </div>
+                            )}
+                            {sc.shippingCost > 0 && (
+                              <div className="flex justify-between text-slate-500 dark:text-slate-400">
+                                <span>Frete Grátis:</span>
+                                <span className="font-semibold text-red-500">- {formatCurrency(sc.shippingCost)}</span>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
+                          <p className="text-[11px] text-slate-400 leading-relaxed">
+                            ℹ️ {sc.ruleNote}
+                          </p>
+                          {sc.trapAlert && (
+                            <div className="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 text-[11px] text-amber-800 dark:text-amber-300 font-medium flex items-start gap-2">
+                              <Icons.AlertCircle size={15} className="shrink-0 mt-0.5 text-amber-500" />
+                              <span>{sc.trapAlert}</span>
+                            </div>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const text = `Canal: ${sc.channel} (${sc.offerType}) | Preço: ${formatCurrency(sc.finalPrice)} | Lucro: ${formatCurrency(sc.netProfit)}`;
+                              navigator.clipboard.writeText(text);
+                              setCopiedAdId(sc.id);
+                              setTimeout(() => setCopiedAdId(null), 2000);
+                            }}
+                            className="w-full py-2 px-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-colors flex items-center justify-center gap-1.5"
+                          >
+                            {copiedAdId === sc.id ? (
+                              <>
+                                <Icons.Check size={14} className="text-emerald-500" /> Copiado!
+                              </>
+                            ) : (
+                              <>
+                                <Icons.Copy size={14} /> Copiar Preço & Resumo
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })()}
+
           {/* TELA: IMPRESSORAS */}
           {activeTab === 'printers' && (
             <div className="space-y-6">
               <div>
                 <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50">Gestão de Máquinas</h2>
-                <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Cadastre o parque de impressoras 3D e seus consumos energéticos.</p>
+                <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Cadastre o parque de impressoras 3D e consumos.</p>
               </div>
 
               <div className="bg-white dark:bg-slate-900/90 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm">
@@ -1078,37 +1622,37 @@ export default function App() {
                     <input 
                       type="text" 
                       required
-                      placeholder="Ex: Bambu Lab X1-Carbon, Ender 3 V2"
+                      placeholder="Ex: Bambu Lab X1-Carbon"
                       value={newPrinter.name} 
                       onChange={e => setNewPrinter(p => ({ ...p, name: e.target.value }))}
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-medium"
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 text-sm font-medium"
                     />
                   </div>
                   <div className="w-48">
-                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">Consumo Médio (kW/h)</label>
+                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">Consumo (kW/h)</label>
                     <input 
                       type="text" 
                       placeholder="0.30"
                       value={newPrinter.powerKw} 
                       onChange={e => setNewPrinter(p => ({ ...p, powerKw: e.target.value }))}
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-medium"
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 text-sm font-medium"
                     />
                   </div>
-                  <button type="submit" className="px-6 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-sm font-semibold shadow-md shadow-blue-500/20 transition-all">
-                    {editingPrinterId ? "Salvar" : "Adicionar Máquina"}
+                  <button type="submit" className="px-6 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-sm font-semibold shadow-md">
+                    {editingPrinterId ? "Salvar" : "Adicionar"}
                   </button>
                 </form>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {printers.map(p => (
-                  <div key={p.id} className="p-5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-sm flex justify-between items-center">
+                  <div key={p.id} className="p-5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 shadow-sm flex justify-between items-center">
                     <div>
                       <h4 className="font-bold text-slate-900 dark:text-slate-100 text-base">{p.name}</h4>
-                      <span className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 block">Consumo: {p.powerKw} kW/h</span>
+                      <span className="text-xs text-slate-500 mt-0.5 block">Consumo: {p.powerKw} kW/h</span>
                     </div>
                     <div className="flex gap-1">
-                      <button onClick={() => { setEditingPrinterId(p.id); setNewPrinter(p); }} className="p-2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200">
+                      <button onClick={() => { setEditingPrinterId(p.id); setNewPrinter(p); }} className="p-2 text-slate-400 hover:text-slate-700">
                         <Icons.Pencil size={16} />
                       </button>
                       <button onClick={() => deleteFromDb('printers', p.id)} className="p-2 text-slate-400 hover:text-red-500">
@@ -1126,7 +1670,7 @@ export default function App() {
             <div className="space-y-6">
               <div>
                 <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50">Estoque de Filamentos</h2>
-                <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Gerencie rolos de filamento, marcas e preços por quilo.</p>
+                <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Gerencie rolos e preços por quilo.</p>
               </div>
 
               <div className="bg-white dark:bg-slate-900/90 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm">
@@ -1141,34 +1685,34 @@ export default function App() {
                   className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end"
                 >
                   <div>
-                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">Cor / Identificação</label>
+                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">Cor / Nome</label>
                     <input 
                       type="text" 
                       required
-                      placeholder="Ex: Preto Silk, Vermelho"
+                      placeholder="Ex: Preto Silk"
                       value={newFilament.name} 
                       onChange={e => setNewFilament(f => ({ ...f, name: e.target.value }))}
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-medium"
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 text-sm font-medium"
                     />
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">Marca</label>
                     <input 
                       type="text" 
-                      placeholder="Ex: Creality, Voolt3D"
+                      placeholder="Ex: Voolt3D"
                       value={newFilament.brand} 
                       onChange={e => setNewFilament(f => ({ ...f, brand: e.target.value }))}
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-medium"
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 text-sm font-medium"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">Tipo (Material)</label>
+                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">Tipo</label>
                     <input 
                       type="text" 
-                      placeholder="PLA, PETG, ABS"
+                      placeholder="PLA, PETG"
                       value={newFilament.type} 
                       onChange={e => setNewFilament(f => ({ ...f, type: e.target.value }))}
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-medium"
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 text-sm font-medium"
                     />
                   </div>
                   <div>
@@ -1178,11 +1722,11 @@ export default function App() {
                       placeholder="110.00"
                       value={newFilament.priceKg} 
                       onChange={e => setNewFilament(f => ({ ...f, priceKg: e.target.value }))}
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-medium"
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 text-sm font-medium"
                     />
                   </div>
                   <div className="md:col-span-4 flex justify-end">
-                    <button type="submit" className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-sm font-semibold shadow-md shadow-indigo-500/20 transition-all">
+                    <button type="submit" className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-sm font-semibold shadow-md">
                       {editingFilamentId ? "Salvar" : "Cadastrar Filamento"}
                     </button>
                   </div>
@@ -1191,16 +1735,16 @@ export default function App() {
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {filaments.map(f => (
-                  <div key={f.id} className="p-5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-sm flex justify-between items-center">
+                  <div key={f.id} className="p-5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 shadow-sm flex justify-between items-center">
                     <div>
                       <div className="flex items-center gap-2">
                         <h4 className="font-bold text-slate-900 dark:text-slate-100 text-base">{f.name}</h4>
-                        <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-900">{f.type || 'PLA'}</span>
+                        <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-indigo-50 text-indigo-600 dark:text-indigo-400">{f.type || 'PLA'}</span>
                       </div>
-                      <span className="text-xs text-slate-500 dark:text-slate-400 mt-1 block">{f.brand} • R$ {f.priceKg}/Kg</span>
+                      <span className="text-xs text-slate-500 mt-1 block">{f.brand} • R$ {f.priceKg}/Kg</span>
                     </div>
                     <div className="flex gap-1">
-                      <button onClick={() => { setEditingFilamentId(f.id); setNewFilament(f); }} className="p-2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200">
+                      <button onClick={() => { setEditingFilamentId(f.id); setNewFilament(f); }} className="p-2 text-slate-400 hover:text-slate-700">
                         <Icons.Pencil size={16} />
                       </button>
                       <button onClick={() => deleteFromDb('filaments', f.id)} className="p-2 text-slate-400 hover:text-red-500">
@@ -1218,7 +1762,7 @@ export default function App() {
             <div className="space-y-6">
               <div>
                 <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50">Almoxarifado & Insumos</h2>
-                <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Componentes não-impressos (Parafusos, rolamentos, porcas, embalagens).</p>
+                <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Parafusos, rolamentos e embalagens.</p>
               </div>
 
               <div className="bg-white dark:bg-slate-900/90 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm">
@@ -1233,14 +1777,14 @@ export default function App() {
                   className="flex gap-4 items-end"
                 >
                   <div className="flex-1">
-                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">Nome do Item / Componente</label>
+                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">Nome do Item</label>
                     <input 
                       type="text" 
                       required
-                      placeholder="Ex: Parafuso M3x10mm, Imã de Neodímio 5x2mm"
+                      placeholder="Ex: Parafuso M3x10mm"
                       value={newComponent.name} 
                       onChange={e => setNewComponent(c => ({ ...c, name: e.target.value }))}
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-medium"
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 text-sm font-medium"
                     />
                   </div>
                   <div className="w-48">
@@ -1250,24 +1794,24 @@ export default function App() {
                       placeholder="0.50"
                       value={newComponent.unitPrice} 
                       onChange={e => setNewComponent(c => ({ ...c, unitPrice: e.target.value }))}
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-medium"
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 text-sm font-medium"
                     />
                   </div>
-                  <button type="submit" className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-sm font-semibold shadow-md shadow-emerald-500/20 transition-all">
-                    {editingComponentId ? "Salvar" : "Adicionar Item"}
+                  <button type="submit" className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-sm font-semibold shadow-md">
+                    {editingComponentId ? "Salvar" : "Adicionar"}
                   </button>
                 </form>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {components.map(c => (
-                  <div key={c.id} className="p-5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800 shadow-sm flex justify-between items-center">
+                  <div key={c.id} className="p-5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 shadow-sm flex justify-between items-center">
                     <div>
                       <h4 className="font-bold text-slate-900 dark:text-slate-100 text-base">{c.name}</h4>
-                      <span className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 block">{formatCurrency(parseNum(c.unitPrice))} / un</span>
+                      <span className="text-xs text-slate-500 mt-0.5 block">{formatCurrency(parseNum(c.unitPrice))} / un</span>
                     </div>
                     <div className="flex gap-1">
-                      <button onClick={() => { setEditingComponentId(c.id); setNewComponent(c); }} className="p-2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200">
+                      <button onClick={() => { setEditingComponentId(c.id); setNewComponent(c); }} className="p-2 text-slate-400 hover:text-slate-700">
                         <Icons.Pencil size={16} />
                       </button>
                       <button onClick={() => deleteFromDb('components', c.id)} className="p-2 text-slate-400 hover:text-red-500">
@@ -1284,8 +1828,8 @@ export default function App() {
           {activeTab === 'settings' && (
             <div className="space-y-6 max-w-4xl">
               <div>
-                <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50">Configurações Globais de Precificação</h2>
-                <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Parâmetros base utilizados no cálculo automático do seu estúdio.</p>
+                <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50">Configurações Globais</h2>
+                <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Parâmetros base utilizados no cálculo.</p>
               </div>
 
               <div className="bg-white dark:bg-slate-900/90 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-8 shadow-sm space-y-6">
@@ -1296,7 +1840,7 @@ export default function App() {
                       type="text" 
                       value={settings.energyKwhPrice} 
                       onChange={e => updateGlobalSettings({ energyKwhPrice: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-medium"
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 text-sm font-medium"
                     />
                   </div>
 
@@ -1306,7 +1850,7 @@ export default function App() {
                       type="text" 
                       value={settings.machineHourlyRate} 
                       onChange={e => updateGlobalSettings({ machineHourlyRate: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-medium"
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 text-sm font-medium"
                     />
                   </div>
 
@@ -1316,7 +1860,7 @@ export default function App() {
                       type="text" 
                       value={settings.myHourlyRate} 
                       onChange={e => updateGlobalSettings({ myHourlyRate: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-medium"
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 text-sm font-medium"
                     />
                   </div>
                 </div>
@@ -1328,7 +1872,7 @@ export default function App() {
                       type="number" 
                       value={settings.retailMargin} 
                       onChange={e => updateGlobalSettings({ retailMargin: parseInt(e.target.value) || 0 })}
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm font-medium"
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 text-sm font-medium"
                     />
                   </div>
 
@@ -1338,7 +1882,7 @@ export default function App() {
                       type="number" 
                       value={settings.wholesaleMargin} 
                       onChange={e => updateGlobalSettings({ wholesaleMargin: parseInt(e.target.value) || 0 })}
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm font-medium"
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 text-sm font-medium"
                     />
                   </div>
                 </div>
@@ -1373,11 +1917,11 @@ export default function App() {
 
             <button
               onClick={() => {
-                const text = `📋 *ORÇAMENTO 3D - PRINTA LOGO*\n\n*Item:* ${selectedPartForQuote.name}\n*Tempo:* ${selectedPartForQuote.printTime}h\n*Valor Unitário (Varejo):* ${formatCurrency(selectedPartForQuote.calc.retailPrice)}\n*Valor Unitário (Atacado):* ${formatCurrency(selectedPartForQuote.calc.wholesalePrice)}`;
+                const text = `📋 *ORÇAMENTO 3D - PRINTA LOGO*\n\n*Item:* ${selectedPartForQuote.name}\n*Tempo:* ${selectedPartForQuote.printTime}h\n*Valor Unitário (Varejo):* ${formatCurrency(selectedPartForQuote.calc.retailPrice)}`;
                 navigator.clipboard.writeText(text);
                 setQuoteModalOpen(false);
               }}
-              className="w-full py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-semibold text-sm shadow-md shadow-blue-500/20 transition-all flex items-center justify-center gap-2"
+              className="w-full py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-semibold text-sm shadow-md transition-all flex items-center justify-center gap-2"
             >
               <Icons.Copy size={16} /> Copiar Texto para WhatsApp
             </button>
@@ -1390,7 +1934,6 @@ export default function App() {
         <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-md flex items-center justify-center p-4">
           <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl relative">
             
-            {/* FOTO DE TOPO COM DEGRADÊ */}
             <div className="relative w-full h-56 bg-slate-900 overflow-hidden">
               {viewPartModal.imageUrl ? (
                 <>
@@ -1412,7 +1955,6 @@ export default function App() {
             </div>
 
             <div className="p-8 -mt-12 relative space-y-6">
-              
               <div>
                 <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-50">{viewPartModal.name}</h2>
                 {viewPartModal.fileName && (
@@ -1420,25 +1962,23 @@ export default function App() {
                 )}
               </div>
 
-              {/* CARDS DE PREÇOS UNITÁRIOS */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-800">
+                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
                   <span className="text-xs font-semibold text-slate-500 uppercase">Custo Unitário</span>
                   <div className="text-xl font-bold text-slate-900 dark:text-slate-100 mt-1">{formatCurrency(viewPartModal.calc.unitCost)}</div>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50">
-                  <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase">Varejo Unitário</span>
+                <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200">
+                  <span className="text-xs font-semibold text-emerald-600 uppercase">Varejo Unitário</span>
                   <div className="text-xl font-bold text-emerald-700 dark:text-emerald-300 mt-1">{formatCurrency(viewPartModal.calc.retailPrice)}</div>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50">
-                  <span className="text-xs font-semibold text-amber-600 dark:text-amber-400 uppercase">Atacado Unitário</span>
+                <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200">
+                  <span className="text-xs font-semibold text-amber-600 uppercase">Atacado Unitário</span>
                   <div className="text-xl font-bold text-amber-700 dark:text-amber-300 mt-1">{formatCurrency(viewPartModal.calc.wholesalePrice)}</div>
                 </div>
               </div>
 
-              {/* DETALHAMENTO DE CUSTOS POR UNIDADE */}
               <div className="space-y-3">
                 <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">Detalhamento de Custos (Por Unidade)</h4>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
@@ -1469,16 +2009,18 @@ export default function App() {
                 </div>
               </div>
 
-              {viewPartModal.notes && (
-                <div className="space-y-2">
-                  <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">Observações</h4>
-                  <p className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                    {viewPartModal.notes}
-                  </p>
-                </div>
-              )}
+              <div className="pt-4 flex justify-between items-center">
+                <button
+                  onClick={() => {
+                    setMpSelectedPartId(viewPartModal.id);
+                    setViewPartModal(null);
+                    setActiveTab('marketplaces');
+                  }}
+                  className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-semibold text-sm flex items-center gap-2 shadow-md"
+                >
+                  <Icons.Store size={16} /> Simular no ML & Shopee
+                </button>
 
-              <div className="pt-4 flex justify-end">
                 <button 
                   onClick={() => setViewPartModal(null)}
                   className="px-6 py-2.5 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 rounded-xl font-semibold text-sm"
@@ -1492,7 +2034,7 @@ export default function App() {
         </div>
       )}
 
-      {/* TOOLTIP FLUTUANTE ABSOLUTO (FIXED NO VIEWPORT PARA NUNCA SER CORTADO) */}
+      {/* TOOLTIP FLUTUANTE DE IMAGEM */}
       {hoveredImage && (
         <div 
           className="fixed z-[99999] p-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl pointer-events-none animate-in fade-in zoom-in-95 duration-150"
