@@ -264,30 +264,6 @@ export default function App() {
   };
 
   useEffect(() => {
-    if (darkMode) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-  }, [darkMode]);
-
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (u) => {
-      if (u) {
-        setUser(u);
-      } else {
-        try {
-          await signInAnonymously(auth);
-        } catch (err) {
-          console.warn("Auth warning:", err);
-        }
-      }
-      setLoading(false);
-    });
-    return () => unsubscribe();
-  }, []);
-
-  useEffect(() => {
     if (!user) return;
     const path = ['artifacts', APP_ID, 'users', user.uid];
 
