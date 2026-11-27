@@ -225,6 +225,36 @@ export default function App() {
   // Modal de Confirmação de Exclusão
   const [deleteModal, setDeleteModal] = useState({ isOpen: false, type: '', id: null, title: '' });
 
+  // Upload de Logo da Empresa
+  const handleLogoUpload = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        let width = img.width;
+        let height = img.height;
+        const MAX_DIM = 200;
+        if (width > height) {
+          if (width > MAX_DIM) { height *= MAX_DIM / width; width = MAX_DIM; }
+        } else {
+          if (height > MAX_DIM) { width *= MAX_DIM / height; height = MAX_DIM; }
+        }
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        const dataUrl = canvas.toDataURL('image/png', 0.9);
+        updateGlobalSettings({ companyLogo: dataUrl });
+      };
+      img.src = event.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (u) => {
       setUser(u || null);
@@ -883,9 +913,24 @@ export default function App() {
         <div className="p-6 flex items-center justify-between border-b border-slate-100 dark:border-slate-800">
           {!sidebarCollapsed && (
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-blue-600 dark:bg-blue-500 text-white rounded-xl flex items-center justify-center shadow-md shadow-blue-500/20">
-                <Icons.Cpu size={22} />
-              </div>
+              <label className="relative group cursor-pointer" title="Clique para alterar a logo da empresa">
+                {settings.companyLogo ? (
+                  <div className="w-10 h-10 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0 shadow-md">
+                    <img src={settings.companyLogo} alt="Logo" className="w-full h-full object-cover" />
+                    <div className="absolute inset-0 bg-slate-950/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white">
+                      <Icons.Pencil size={12} />
+                    </div>
+                  </div>
+                ) : (
+                  <div className="w-10 h-10 bg-blue-600 dark:bg-blue-500 text-white rounded-xl flex items-center justify-center shadow-md shadow-blue-500/20 group-hover:bg-blue-500 transition-colors">
+                    <Icons.Cpu size={22} />
+                    <div className="absolute inset-0 bg-slate-950/40 opacity-0 group-hover:opacity-100 rounded-xl transition-opacity flex items-center justify-center text-white">
+                      <Icons.Plus size={14} />
+                    </div>
+                  </div>
+                )}
+                <input type="file" accept="image/*" onChange={handleLogoUpload} className="hidden" />
+              </label>
               <div>
                 <h1 className="font-bold text-base text-slate-900 dark:text-slate-100 leading-tight">Printa Logo</h1>
                 <span className="text-[10px] text-slate-400 font-medium tracking-wide uppercase">Estúdio 3D</span>
@@ -893,9 +938,18 @@ export default function App() {
             </div>
           )}
           {sidebarCollapsed && (
-            <div className="w-10 h-10 bg-blue-600 dark:bg-blue-500 text-white rounded-xl mx-auto flex items-center justify-center shadow-md shadow-blue-500/20">
-              <Icons.Cpu size={22} />
-            </div>
+            <label className="relative group cursor-pointer mx-auto" title="Clique para alterar a logo da empresa">
+              {settings.companyLogo ? (
+                <div className="w-10 h-10 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0 shadow-md">
+                  <img src={settings.companyLogo} alt="Logo" className="w-full h-full object-cover" />
+                </div>
+              ) : (
+                <div className="w-10 h-10 bg-blue-600 dark:bg-blue-500 text-white rounded-xl flex items-center justify-center shadow-md shadow-blue-500/20">
+                  <Icons.Cpu size={22} />
+                </div>
+              )}
+              <input type="file" accept="image/*" onChange={handleLogoUpload} className="hidden" />
+            </label>
           )}
           <button 
             onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
