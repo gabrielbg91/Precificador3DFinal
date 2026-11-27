@@ -1824,40 +1824,78 @@ export default function App() {
                 </div>
 
                 {bestOption && (
-                  <div className="p-5 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg flex items-center justify-between gap-4">
-                    <div className="flex items-start gap-3.5">
-                      <div className="p-2.5 bg-white/15 rounded-xl backdrop-blur-sm shrink-0 mt-0.5">
-                        <Icons.TrendingUp size={22} />
+                  (() => {
+                    const isLoss = bestOption.realMargin < 0;
+                    const isMedium = bestOption.realMargin >= 0 && bestOption.realMargin < 30;
+                    const bannerBg = isLoss 
+                      ? 'bg-gradient-to-r from-red-600 to-rose-700' 
+                      : isMedium 
+                        ? 'bg-gradient-to-r from-amber-600 to-yellow-600' 
+                        : 'bg-gradient-to-r from-blue-600 to-indigo-600';
+
+                    return (
+                      <div className={`p-5 rounded-2xl ${bannerBg} text-white shadow-lg flex items-center justify-between gap-4`}>
+                        <div className="flex items-start gap-3.5">
+                          <div className="p-2.5 bg-white/15 rounded-xl backdrop-blur-sm shrink-0 mt-0.5">
+                            <Icons.TrendingUp size={22} />
+                          </div>
+                          <div>
+                            <span className="text-[11px] font-bold uppercase tracking-wider text-white/90 block">
+                              {isLoss ? "Atenção: Operação com Prejuízo" : "Melhor Configuração"}
+                            </span>
+                            <h3 className="text-lg font-bold mt-0.5">
+                              Anuncie no {bestOption.channel} ({bestOption.offerType}) por {formatCurrency(bestOption.finalPrice)}
+                            </h3>
+                            <p className="text-xs text-white/95 mt-1">
+                              {isLoss ? (
+                                <>Prejuízo de <strong>{formatCurrency(Math.abs(bestOption.netProfit))}</strong> por peça (-{Math.abs(bestOption.realMargin).toFixed(1)}%)!</>
+                              ) : (
+                                <>Lucro líquido de <strong>{formatCurrency(bestOption.netProfit)}</strong> livres por peça ({bestOption.realMargin.toFixed(1)}%)!</>
+                              )}
+                            </p>
+                          </div>
+                        </div>
                       </div>
-                      <div>
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-blue-100 block">Melhor Configuração</span>
-                        <h3 className="text-lg font-bold mt-0.5">
-                          Anuncie no {bestOption.channel} ({bestOption.offerType}) por {formatCurrency(bestOption.finalPrice)}
-                        </h3>
-                        <p className="text-xs text-blue-100 mt-1">
-                          Lucro líquido de <strong>{formatCurrency(bestOption.netProfit)}</strong> livres por peça!
-                        </p>
-                      </div>
-                    </div>
-                  </div>
+                    );
+                  })()
                 )}
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   {scenarios.map((sc) => {
                     const isBest = bestOption && sc.id === bestOption.id;
                     const isML = sc.channel === "Mercado Livre";
+                    
+                    const isLoss = sc.realMargin < 0;
+                    const isMedium = sc.realMargin >= 0 && sc.realMargin < 30;
+
+                    const cardBorder = isLoss
+                      ? 'border-red-500/80 ring-2 ring-red-500/20 bg-red-950/10'
+                      : isMedium
+                        ? 'border-amber-500/80 ring-2 ring-amber-500/20 bg-amber-950/10'
+                        : isBest
+                          ? 'border-blue-500 ring-2 ring-blue-500/20 bg-white dark:bg-slate-900 shadow-xl'
+                          : 'bg-white dark:bg-slate-900/90 border-slate-200/80 dark:border-slate-800 shadow-sm';
+
+                    const badgeColor = isLoss 
+                      ? 'bg-red-600 text-white' 
+                      : isMedium 
+                        ? 'bg-amber-500 text-slate-950' 
+                        : 'bg-blue-600 text-white';
+
+                    const profitTextColor = isLoss 
+                      ? 'text-red-500 dark:text-red-400' 
+                      : isMedium 
+                        ? 'text-amber-600 dark:text-amber-400' 
+                        : 'text-emerald-600 dark:text-emerald-400';
+
                     return (
                       <div
                         key={sc.id}
-                        className={`rounded-2xl p-6 border transition-all relative flex flex-col justify-between ${
-                          isBest
-                            ? 'bg-white dark:bg-slate-900 border-blue-500 ring-2 ring-blue-500/20 shadow-xl'
-                            : 'bg-white dark:bg-slate-900/90 border-slate-200/80 dark:border-slate-800 shadow-sm'
-                        }`}
+                        className={`rounded-2xl p-6 border transition-all relative flex flex-col justify-between ${cardBorder}`}
                       >
                         {isBest && (
-                          <span className="absolute -top-3 right-5 bg-blue-600 text-white text-[10px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full shadow-md">
-                            ★ Mais Competitivo
+                          <span className={`absolute -top-3 right-5 ${badgeColor} text-[10px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full shadow-md`}>
+                            {isLoss ? '⚠ Prejuízo' : isMedium ? '⚡ Lucro Baixo' : '★ Mais Competitivo'}
                           </span>
                         )}
 
@@ -1871,13 +1909,13 @@ export default function App() {
                             </div>
                           </div>
 
-                          <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 mb-5">
+                          <div className={`p-4 rounded-xl border mb-5 ${isLoss ? 'bg-red-50/50 dark:bg-red-950/30 border-red-200 dark:border-red-900' : isMedium ? 'bg-amber-50/50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-900' : 'bg-slate-50 dark:bg-slate-800/60 border-slate-100 dark:border-slate-800'}`}>
                             <span className="text-[11px] font-semibold text-slate-400 uppercase block">Preço Final do Anúncio</span>
                             <div className="text-3xl font-extrabold text-slate-900 dark:text-white mt-1 tracking-tight">
                               {formatCurrency(sc.finalPrice)}
                             </div>
-                            <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 mt-1.5 block">
-                              Lucro Líquido: {formatCurrency(sc.netProfit)} ({sc.realMargin.toFixed(1)}%)
+                            <span className={`text-xs font-bold mt-1.5 block ${profitTextColor}`}>
+                              {isLoss ? 'Prejuízo' : 'Lucro Líquido'}: {formatCurrency(sc.netProfit)} ({sc.realMargin.toFixed(1)}%)
                             </span>
                           </div>
 
