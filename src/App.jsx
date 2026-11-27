@@ -2506,8 +2506,12 @@ export default function App() {
                   <img src={viewPartModal.imageUrl} alt={viewPartModal.name} className="w-full h-full object-cover opacity-80" />
                   <div className="absolute inset-0 bg-gradient-to-t from-white dark:from-[#121212] via-black/30 to-transparent"></div>
                   <button
-                    onClick={() => setFullImageModalUrl(viewPartModal.imageUrl)}
-                    className="absolute bottom-4 left-4 px-3 py-1.5 bg-black/70 hover:bg-black text-white rounded-xl text-xs font-semibold backdrop-blur-md flex items-center gap-1.5 opacity-90 hover:opacity-100 transition-all shadow-lg"
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setFullImageModalUrl(viewPartModal.imageUrl);
+                    }}
+                    className="absolute bottom-4 left-4 z-20 px-3.5 py-2 bg-black/80 hover:bg-black text-white rounded-xl text-xs font-semibold backdrop-blur-md flex items-center gap-1.5 opacity-95 hover:opacity-100 transition-all shadow-lg cursor-pointer"
                     title="Ver imagem completa"
                   >
                     <Icons.Image size={14} /> Ver Imagem Completa
@@ -2521,7 +2525,7 @@ export default function App() {
 
               <button 
                 onClick={() => setViewPartModal(null)} 
-                className="absolute top-4 right-4 p-2 bg-black/60 hover:bg-black text-white rounded-full backdrop-blur-md transition-colors"
+                className="absolute top-4 right-4 p-2 bg-black/60 hover:bg-black text-white rounded-full backdrop-blur-md transition-colors z-20"
               >
                 <Icons.Close size={18} />
               </button>
