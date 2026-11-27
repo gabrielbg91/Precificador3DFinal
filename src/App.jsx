@@ -1002,8 +1002,8 @@ export default function App() {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-[#0a0a0a] text-slate-800 dark:text-zinc-200 flex transition-colors duration-300 font-sans">
       
-      {/* SIDEBAR */}
-      <aside className={`${sidebarCollapsed ? 'w-20' : 'w-64'} bg-white dark:bg-[#121212] border-r border-slate-200 dark:border-zinc-800/80 flex flex-col transition-all duration-300 select-none shrink-0`}>
+      {/* SIDEBAR FIXA */}
+      <aside className={`${sidebarCollapsed ? 'w-20' : 'w-64'} h-screen sticky top-0 bg-white dark:bg-[#121212] border-r border-slate-200 dark:border-zinc-800/80 flex flex-col transition-all duration-300 select-none shrink-0 z-20`}>
         <div className="p-6 flex items-center justify-between border-b border-slate-100 dark:border-zinc-800/80">
           {!sidebarCollapsed && (
             <div className="flex items-center gap-3">
@@ -1121,8 +1121,8 @@ export default function App() {
         </div>
       </aside>
 
-      {/* CONTEÚDO PRINCIPAL */}
-      <main className="flex-1 overflow-y-auto">
+      {/* CONTEÚDO PRINCIPAL COM SCROLL */}
+      <main className="flex-1 h-screen overflow-y-auto">
         <div className="max-w-7xl mx-auto p-6 md:p-8 space-y-8">
           
           {/* TELA: DASHBOARD / CADASTRO DE PROJETOS */}
