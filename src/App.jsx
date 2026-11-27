@@ -84,6 +84,7 @@ const createEmptyPart = () => ({
   extraLaborHours: "00:30",
   quantityProduced: 1,
   manualAdditionalCosts: "0",
+  manualAdditionalPercent: "0",
   usedFilaments: [{ filamentId: "", grams: "" }],
   usedComponents: []
 });
@@ -462,7 +463,14 @@ export default function App() {
       const manualAdditional = parseNum(part.manualAdditionalCosts);
       const qty = Math.max(1, parseNum(part.quantityProduced));
 
-      const totalProductionCost = energyCost + machineDepreciation + laborCost + filamentsTotalCost + componentsTotalCost + manualAdditional;
+      // Soma parcial antes do percentual adicional
+      const subtotalProductionCost = energyCost + machineDepreciation + laborCost + filamentsTotalCost + componentsTotalCost + manualAdditional;
+      
+      // Cálculo do Custo Fixo (%) sobre o subtotal
+      const percentValue = parseNum(part.manualAdditionalPercent || 0);
+      const percentCostValue = subtotalProductionCost * (percentValue / 100);
+
+      const totalProductionCost = subtotalProductionCost + percentCostValue;
       const unitCost = totalProductionCost / qty;
 
       const retailMarkup = 1 + (settings.retailMargin / 100);
@@ -478,6 +486,7 @@ export default function App() {
         filamentsTotalCost: filamentsTotalCost / qty,
         componentsTotalCost: componentsTotalCost / qty,
         manualAdditional: manualAdditional / qty,
+        percentCostValue: percentCostValue / qty,
         unitCost,
         retailPrice,
         wholesalePrice
@@ -1088,7 +1097,7 @@ export default function App() {
                   </div>
 
                   {/* TEMPOS E CUSTOS OPERACIONAIS */}
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+                  <div className="grid grid-cols-1 md:grid-cols-4 gap-4 pt-2">
                     <div>
                       <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">Tempo de Impressão (HH:MM)</label>
                       <input 
@@ -1118,6 +1127,17 @@ export default function App() {
                         placeholder="0.00"
                         value={newPart.manualAdditionalCosts}
                         onChange={e => setNewPart(p => ({ ...p, manualAdditionalCosts: e.target.value }))}
+                        className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-medium"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">Custo Fixo (%)</label>
+                      <input 
+                        type="text" 
+                        placeholder="0"
+                        value={newPart.manualAdditionalPercent || ""}
+                        onChange={e => setNewPart(p => ({ ...p, manualAdditionalPercent: e.target.value }))}
                         className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-medium"
                       />
                     </div>
@@ -2174,8 +2194,13 @@ export default function App() {
                   </div>
 
                   <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800">
-                    <span className="text-[10px] uppercase font-semibold text-slate-400 block">Custo Fixo / Insumos</span>
+                    <span className="text-[10px] uppercase font-semibold text-slate-400 block">Insumos & Fixo (R$)</span>
                     <span className="text-sm font-bold text-slate-800 dark:text-slate-200">{formatCurrency(viewPartModal.calc.componentsTotalCost + viewPartModal.calc.manualAdditional)}</span>
+                  </div>
+
+                  <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800">
+                    <span className="text-[10px] uppercase font-semibold text-slate-400 block">Custo Fixo (%)</span>
+                    <span className="text-sm font-bold text-slate-800 dark:text-slate-200">{formatCurrency(viewPartModal.calc.percentCostValue)}</span>
                   </div>
                 </div>
               </div>
