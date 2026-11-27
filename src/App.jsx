@@ -77,6 +77,7 @@ const formatCurrency = (val) => new Intl.NumberFormat('pt-BR', { style: 'currenc
 const createEmptyPart = () => ({
   name: "",
   fileName: "",
+  modelUrl: "",
   imageUrl: "",
   notes: "",
   printTime: "01:00",
@@ -100,6 +101,15 @@ export default function App() {
   const [darkMode, setDarkMode] = useState(true);
   const [activeTab, setActiveTab] = useState('dashboard');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+
+  // Aplica a classe 'dark' no elemento raiz HTML para o Tailwind funcionar perfeitamente
+  useEffect(() => {
+    if (darkMode) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  }, [darkMode]);
 
   // Estados dos Dados com persistência em localStorage para evitar bloqueios do Firestore
   const [settings, setSettings] = useState(() => {
@@ -1018,7 +1028,7 @@ export default function App() {
 
                   {/* IDENTIFICAÇÃO E DADOS BÁSICOS */}
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
-                    <div className="md:col-span-6">
+                    <div className="md:col-span-5">
                       <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">Nome do Projeto *</label>
                       <input 
                         type="text" 
@@ -1041,7 +1051,7 @@ export default function App() {
                       />
                     </div>
 
-                    <div className="md:col-span-2">
+                    <div className="md:col-span-3">
                       <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">Qtd Lote</label>
                       <input 
                         type="number" 
@@ -1051,6 +1061,18 @@ export default function App() {
                         className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-medium"
                       />
                     </div>
+                  </div>
+
+                  {/* LINK DO MODELO (MAKERWORLD, THINGIVERSE, ETC) */}
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">Link do Modelo (MakerWorld / Thingiverse / etc)</label>
+                    <input 
+                      type="url" 
+                      placeholder="https://makerworld.com/pt/models/..."
+                      value={newPart.modelUrl || ""}
+                      onChange={e => setNewPart(p => ({ ...p, modelUrl: e.target.value }))}
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-medium"
+                    />
                   </div>
 
                   {/* OBSERVAÇÕES */}
@@ -2091,9 +2113,24 @@ export default function App() {
             <div className="p-8 -mt-12 relative space-y-6">
               <div>
                 <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-50">{viewPartModal.name}</h2>
-                {viewPartModal.fileName && (
-                  <p className="text-xs text-slate-500 dark:text-slate-400 font-mono mt-0.5">Arquivo: {viewPartModal.fileName}</p>
-                )}
+                <div className="flex items-center gap-3 mt-1">
+                  {viewPartModal.fileName && (
+                    <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">Arquivo: {viewPartModal.fileName}</p>
+                  )}
+                  {viewPartModal.modelUrl && (
+                    <>
+                      {viewPartModal.fileName && <span className="text-slate-300 dark:text-slate-700">•</span>}
+                      <a 
+                        href={viewPartModal.modelUrl} 
+                        target="_blank" 
+                        rel="noopener noreferrer" 
+                        className="text-xs font-bold text-blue-600 dark:text-blue-400 underline hover:text-blue-500 transition-colors inline-flex items-center gap-1"
+                      >
+                        LINK ↗
+                      </a>
+                    </>
+                  )}
+                </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
