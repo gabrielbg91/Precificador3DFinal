@@ -208,6 +208,60 @@ export default function App() {
   const [mlSyncLoading, setMlSyncLoading] = useState(false);
   const [mlSyncStatus, setMlSyncStatus] = useState(null);
   const [copiedAdId, setCopiedAdId] = useState(null);
+  const [authError, setAuthError] = useState(null);
+  const [loggingIn, setLoggingIn] = useState(false);
+
+  useEffect(() => {
+    if (darkMode) {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  }, [darkMode]);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (u) => {
+      setUser(u || null);
+      setLoading(false);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  const handleGoogleLogin = async () => {
+    setLoggingIn(true);
+    setAuthError(null);
+    try {
+      const provider = new GoogleAuthProvider();
+      await signInWithPopup(auth, provider);
+    } catch (err) {
+      console.error("Erro no login Google:", err);
+      setAuthError("Não foi possível concluir o login com o Google. Verifique se o popup foi bloqueado ou se o domínio está autorizado no Firebase.");
+    } finally {
+      setLoggingIn(false);
+    }
+  };
+
+  const handleGuestLogin = async () => {
+    setLoggingIn(true);
+    setAuthError(null);
+    try {
+      await signInAnonymously(auth);
+    } catch (err) {
+      console.error("Erro no login visitante:", err);
+      setAuthError("Erro ao iniciar sessão de visitante.");
+    } finally {
+      setLoggingIn(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      setUser(null);
+    } catch (err) {
+      console.error("Erro ao sair:", err);
+    }
+  };
 
   useEffect(() => {
     if (darkMode) {
@@ -742,6 +796,89 @@ export default function App() {
     setEditingPartId(null);
   };
 
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-[#0b0f17] flex items-center justify-center">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-12 h-12 bg-blue-600 text-white rounded-2xl flex items-center justify-center animate-pulse shadow-lg shadow-blue-500/30">
+            <Icons.Cpu size={26} />
+          </div>
+          <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 tracking-wider uppercase">Carregando Estúdio 3D...</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-[#0b0f17] text-slate-800 dark:text-slate-200 flex items-center justify-center p-4 relative overflow-hidden transition-colors duration-300">
+        <div className="absolute -top-40 -left-40 w-96 h-96 bg-blue-600/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-indigo-600/10 rounded-full blur-3xl pointer-events-none" />
+
+        <button
+          onClick={() => setDarkMode(!darkMode)}
+          className="absolute top-6 right-6 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 shadow-sm transition-colors"
+          title="Alternar tema"
+        >
+          {darkMode ? <Icons.Sun size={18} className="text-amber-400" /> : <Icons.Moon size={18} />}
+        </button>
+
+        <div className="w-full max-w-md bg-white dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-8 md:p-10 shadow-2xl relative z-10 space-y-8">
+          <div className="text-center space-y-3">
+            <div className="w-16 h-16 bg-blue-600 dark:bg-blue-500 text-white rounded-2xl mx-auto flex items-center justify-center shadow-lg shadow-blue-500/30">
+              <Icons.Cpu size={32} />
+            </div>
+            <div>
+              <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Printa Logo</h1>
+              <p className="text-xs font-bold uppercase tracking-widest text-blue-600 dark:text-blue-400 mt-1">Estúdio 3D & Precificação</p>
+            </div>
+            <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed pt-1">
+              Acesse seu catálogo de peças, controle de filamentos, custos de produção e simulador de marketplaces.
+            </p>
+          </div>
+
+          {authError && (
+            <div className="p-3.5 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/60 text-xs text-red-600 dark:text-red-300 font-medium flex items-start gap-2">
+              <Icons.AlertCircle size={16} className="shrink-0 mt-0.5" />
+              <span>{authError}</span>
+            </div>
+          )}
+
+          <div className="space-y-3">
+            <button
+              type="button"
+              disabled={loggingIn}
+              onClick={handleGoogleLogin}
+              className="w-full py-3.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-bold text-sm shadow-lg transition-all flex items-center justify-center gap-3 disabled:opacity-50"
+            >
+              <Icons.Google size={20} />
+              {loggingIn ? "Conectando..." : "Entrar com Google"}
+            </button>
+
+            <div className="relative py-2 flex items-center justify-center">
+              <div className="border-t border-slate-200 dark:border-slate-800 w-full" />
+              <span className="bg-white dark:bg-slate-900 px-3 text-[11px] font-semibold text-slate-400 uppercase">ou</span>
+              <div className="border-t border-slate-200 dark:border-slate-800 w-full" />
+            </div>
+
+            <button
+              type="button"
+              disabled={loggingIn}
+              onClick={handleGuestLogin}
+              className="w-full py-3 px-4 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/70 text-slate-700 dark:text-slate-300 font-semibold text-xs transition-all disabled:opacity-50"
+            >
+              Continuar em Modo Visitante (Local)
+            </button>
+          </div>
+
+          <p className="text-[11px] text-center text-slate-400 dark:text-slate-500">
+            Seus projetos e configurações são sincronizados com segurança na sua conta.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-[#0b0f17] text-slate-800 dark:text-slate-200 flex transition-colors duration-300 font-sans">
       
@@ -802,6 +939,26 @@ export default function App() {
         </nav>
 
         <div className="p-4 border-t border-slate-100 dark:border-slate-800 space-y-2">
+          {!sidebarCollapsed && user && (
+            <div className="flex items-center gap-3 px-3 py-2 mb-1 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
+              {user.photoURL ? (
+                <img src={user.photoURL} alt={user.displayName || "Usuário"} className="w-8 h-8 rounded-full object-cover shrink-0" />
+              ) : (
+                <div className="w-8 h-8 rounded-full bg-blue-600/20 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold text-xs shrink-0">
+                  {(user.displayName || user.email || "V")[0].toUpperCase()}
+                </div>
+              )}
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">
+                  {user.displayName || (user.isAnonymous ? "Modo Visitante" : "Usuário")}
+                </p>
+                <p className="text-[10px] text-slate-400 truncate">
+                  {user.email || "Dados locais"}
+                </p>
+              </div>
+            </div>
+          )}
+
           <button 
             onClick={() => setDarkMode(!darkMode)}
             className="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium text-sm transition-colors"
@@ -811,7 +968,7 @@ export default function App() {
           </button>
 
           <button 
-            onClick={() => signOut(auth)}
+            onClick={handleLogout}
             className="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 font-medium text-sm transition-colors"
           >
             <Icons.LogOut size={18} />
