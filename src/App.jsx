@@ -211,13 +211,8 @@ export default function App() {
   const [authError, setAuthError] = useState(null);
   const [loggingIn, setLoggingIn] = useState(false);
 
-  useEffect(() => {
-    if (darkMode) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-  }, [darkMode]);
+  // Modal de Confirmação de Exclusão
+  const [deleteModal, setDeleteModal] = useState({ isOpen: false, type: '', id: null, title: '' });
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (u) => {
@@ -390,6 +385,12 @@ export default function App() {
     } catch (error) {
       console.warn("Falha ao deletar no Firestore:", error.message);
     }
+  };
+
+  const confirmDelete = () => {
+    if (!deleteModal.id || !deleteModal.type) return;
+    deleteFromDb(deleteModal.type, deleteModal.id);
+    setDeleteModal({ isOpen: false, type: '', id: null, title: '' });
   };
 
   const [hoveredImage, setHoveredImage] = useState(null);
@@ -1327,7 +1328,7 @@ export default function App() {
                                     <Icons.Pencil size={16} />
                                   </button>
                                   <button 
-                                    onClick={() => deleteFromDb('parts', part.id)}
+                                    onClick={() => setDeleteModal({ isOpen: true, type: 'parts', id: part.id, title: part.name })}
                                     className="p-1.5 text-slate-400 hover:text-red-500 transition-colors"
                                   >
                                     <Icons.Trash size={16} />
@@ -1476,7 +1477,7 @@ export default function App() {
                                     <Icons.Pencil size={16} />
                                   </button>
                                   <button 
-                                    onClick={() => deleteFromDb('parts', part.id)}
+                                    onClick={() => setDeleteModal({ isOpen: true, type: 'parts', id: part.id, title: part.name })}
                                     className="p-1.5 text-slate-400 hover:text-red-500 transition-colors"
                                   >
                                     <Icons.Trash size={16} />
@@ -1788,7 +1789,7 @@ export default function App() {
                       <button onClick={() => { setEditingPrinterId(p.id); setNewPrinter(p); }} className="p-2 text-slate-400 hover:text-slate-700">
                         <Icons.Pencil size={16} />
                       </button>
-                      <button onClick={() => deleteFromDb('printers', p.id)} className="p-2 text-slate-400 hover:text-red-500">
+                      <button onClick={() => setDeleteModal({ isOpen: true, type: 'printers', id: p.id, title: p.name })} className="p-2 text-slate-400 hover:text-red-500">
                         <Icons.Trash size={16} />
                       </button>
                     </div>
@@ -1880,7 +1881,7 @@ export default function App() {
                       <button onClick={() => { setEditingFilamentId(f.id); setNewFilament(f); }} className="p-2 text-slate-400 hover:text-slate-700">
                         <Icons.Pencil size={16} />
                       </button>
-                      <button onClick={() => deleteFromDb('filaments', f.id)} className="p-2 text-slate-400 hover:text-red-500">
+                      <button onClick={() => setDeleteModal({ isOpen: true, type: 'filaments', id: f.id, title: f.name })} className="p-2 text-slate-400 hover:text-red-500">
                         <Icons.Trash size={16} />
                       </button>
                     </div>
@@ -1947,7 +1948,7 @@ export default function App() {
                       <button onClick={() => { setEditingComponentId(c.id); setNewComponent(c); }} className="p-2 text-slate-400 hover:text-slate-700">
                         <Icons.Pencil size={16} />
                       </button>
-                      <button onClick={() => deleteFromDb('components', c.id)} className="p-2 text-slate-400 hover:text-red-500">
+                      <button onClick={() => setDeleteModal({ isOpen: true, type: 'components', id: c.id, title: c.name })} className="p-2 text-slate-400 hover:text-red-500">
                         <Icons.Trash size={16} />
                       </button>
                     </div>
@@ -2178,6 +2179,45 @@ export default function App() {
         >
           <img src={hoveredImage.url} alt={hoveredImage.name} className="w-56 h-56 object-cover rounded-xl" />
           <span className="block text-xs font-bold text-slate-800 dark:text-slate-100 mt-2 px-1 text-center truncate max-w-[224px]">{hoveredImage.name}</span>
+        </div>
+      )}
+
+      {/* MODAL DE CONFIRMAÇÃO DE EXCLUSÃO */}
+      {deleteModal.isOpen && (
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 max-w-md w-full p-6 shadow-2xl space-y-5">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
+              <h3 className="font-bold text-base text-slate-900 dark:text-slate-100 flex items-center gap-2 text-red-600 dark:text-red-400">
+                <Icons.AlertCircle size={20} /> Confirmar Exclusão
+              </h3>
+              <button onClick={() => setDeleteModal({ isOpen: false, type: '', id: null, title: '' })} className="text-slate-400 hover:text-slate-600">
+                <Icons.Close size={18} />
+              </button>
+            </div>
+
+            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Deseja realmente excluir <strong className="text-slate-900 dark:text-white">"{deleteModal.title}"</strong>?
+            </p>
+
+            <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 text-xs text-red-600 dark:text-red-300 font-medium">
+              ⚠️ Esta ação é irreversível e os dados serão apagados permanentemente.
+            </div>
+
+            <div className="flex gap-3 pt-2">
+              <button
+                onClick={() => setDeleteModal({ isOpen: false, type: '', id: null, title: '' })}
+                className="flex-1 py-2.5 px-4 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 transition-colors"
+              >
+                Cancelar
+              </button>
+              <button
+                onClick={confirmDelete}
+                className="flex-1 py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-semibold shadow-md transition-colors"
+              >
+                Sim, Excluir
+              </button>
+            </div>
+          </div>
         </div>
       )}
 
