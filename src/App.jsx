@@ -80,8 +80,8 @@ const createEmptyPart = () => ({
   modelUrl: "",
   imageUrl: "",
   notes: "",
-  printTime: "01:00",
-  extraLaborHours: "00:30",
+  printTime: "00:00",
+  extraLaborHours: "00:00",
   quantityProduced: 1,
   manualAdditionalCosts: "0",
   manualAdditionalPercent: "0",
@@ -124,6 +124,8 @@ export default function App() {
         wholesaleMargin: 40,
         activePrinterId: "",
         mpTargetMargin: 45,
+        defaultPricingMode: "margin", // "margin" ou "target_price"
+        defaultTargetPrice: "29.90",
         mlClassicRate: 13,
         mlPremiumRate: 18,
         mlUnder79FixedFee: 6.75,
@@ -140,6 +142,8 @@ export default function App() {
         wholesaleMargin: 40,
         activePrinterId: "",
         mpTargetMargin: 45,
+        defaultPricingMode: "margin",
+        defaultTargetPrice: "29.90",
         mlClassicRate: 13,
         mlPremiumRate: 18,
         mlUnder79FixedFee: 6.75,
@@ -214,9 +218,9 @@ export default function App() {
   const [viewPartModal, setViewPartModal] = useState(null);
   const [mpSelectedPartId, setMpSelectedPartId] = useState("");
   const [mpManualCost, setMpManualCost] = useState("25.00");
-  const [mpDesiredMargin, setMpDesiredMargin] = useState(40);
-  const [mpPricingMode, setMpPricingMode] = useState("margin"); // "margin" ou "target_price"
-  const [mpTargetPrice, setMpTargetPrice] = useState("29.90");
+  const [mpDesiredMargin, setMpDesiredMargin] = useState(settings.mpTargetMargin || 45);
+  const [mpPricingMode, setMpPricingMode] = useState(settings.defaultPricingMode || "margin");
+  const [mpTargetPrice, setMpTargetPrice] = useState(settings.defaultTargetPrice || "29.90");
   const [mlCategory, setMlCategory] = useState("MLB1367");
   const [mlSyncLoading, setMlSyncLoading] = useState(false);
   const [mlSyncStatus, setMlSyncStatus] = useState(null);
@@ -927,28 +931,28 @@ export default function App() {
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-[#0b0f17] text-slate-800 dark:text-slate-200 flex items-center justify-center p-4 relative overflow-hidden transition-colors duration-300">
-        <div className="absolute -top-40 -left-40 w-96 h-96 bg-blue-600/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-indigo-600/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="min-h-screen bg-slate-50 dark:bg-[#0a0a0a] text-slate-800 dark:text-zinc-200 flex items-center justify-center p-4 relative overflow-hidden transition-colors duration-300">
+        <div className="absolute -top-40 -left-40 w-96 h-96 bg-orange-600/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-amber-600/10 rounded-full blur-3xl pointer-events-none" />
 
         <button
           onClick={() => setDarkMode(!darkMode)}
-          className="absolute top-6 right-6 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 shadow-sm transition-colors"
+          className="absolute top-6 right-6 p-2.5 rounded-xl bg-white dark:bg-[#121212] border border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800 shadow-sm transition-colors"
           title="Alternar tema"
         >
           {darkMode ? <Icons.Sun size={18} className="text-amber-400" /> : <Icons.Moon size={18} />}
         </button>
 
-        <div className="w-full max-w-md bg-white dark:bg-slate-900/95 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-8 md:p-10 shadow-2xl relative z-10 space-y-8">
+        <div className="w-full max-w-md bg-white dark:bg-[#121212] border border-slate-200/80 dark:border-zinc-800 rounded-3xl p-8 md:p-10 shadow-2xl relative z-10 space-y-8">
           <div className="text-center space-y-3">
-            <div className="w-16 h-16 bg-blue-600 dark:bg-blue-500 text-white rounded-2xl mx-auto flex items-center justify-center shadow-lg shadow-blue-500/30">
+            <div className="w-16 h-16 bg-orange-500 text-white rounded-2xl mx-auto flex items-center justify-center shadow-lg shadow-orange-500/30">
               <Icons.Cpu size={32} />
             </div>
             <div>
               <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">Printa Logo</h1>
-              <p className="text-xs font-bold uppercase tracking-widest text-blue-600 dark:text-blue-400 mt-1">Estúdio 3D & Precificação</p>
+              <p className="text-xs font-bold uppercase tracking-widest text-orange-500 mt-1">Estúdio 3D & Precificação</p>
             </div>
-            <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed pt-1">
+            <p className="text-sm text-slate-500 dark:text-zinc-400 leading-relaxed pt-1">
               Acesse seu catálogo de peças, controle de filamentos, custos de produção e simulador de marketplaces.
             </p>
           </div>
@@ -996,25 +1000,25 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#0b0f17] text-slate-800 dark:text-slate-200 flex transition-colors duration-300 font-sans">
+    <div className="min-h-screen bg-slate-50 dark:bg-[#0a0a0a] text-slate-800 dark:text-zinc-200 flex transition-colors duration-300 font-sans">
       
       {/* SIDEBAR */}
-      <aside className={`${sidebarCollapsed ? 'w-20' : 'w-64'} bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transition-all duration-300 select-none shrink-0`}>
-        <div className="p-6 flex items-center justify-between border-b border-slate-100 dark:border-slate-800">
+      <aside className={`${sidebarCollapsed ? 'w-20' : 'w-64'} bg-white dark:bg-[#121212] border-r border-slate-200 dark:border-zinc-800/80 flex flex-col transition-all duration-300 select-none shrink-0`}>
+        <div className="p-6 flex items-center justify-between border-b border-slate-100 dark:border-zinc-800/80">
           {!sidebarCollapsed && (
             <div className="flex items-center gap-3">
               <label className="relative group cursor-pointer" title="Clique para alterar a logo da empresa">
                 {settings.companyLogo ? (
-                  <div className="w-10 h-10 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0 shadow-md">
+                  <div className="w-10 h-10 rounded-xl overflow-hidden border border-slate-200 dark:border-zinc-700 bg-slate-100 dark:bg-zinc-800 flex items-center justify-center shrink-0 shadow-md">
                     <img src={settings.companyLogo} alt="Logo" className="w-full h-full object-cover" />
-                    <div className="absolute inset-0 bg-slate-950/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white">
+                    <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white">
                       <Icons.Pencil size={12} />
                     </div>
                   </div>
                 ) : (
-                  <div className="w-10 h-10 bg-blue-600 dark:bg-blue-500 text-white rounded-xl flex items-center justify-center shadow-md shadow-blue-500/20 group-hover:bg-blue-500 transition-colors">
+                  <div className="w-10 h-10 bg-orange-500 text-white rounded-xl flex items-center justify-center shadow-md shadow-orange-500/20 group-hover:bg-orange-400 transition-colors">
                     <Icons.Cpu size={22} />
-                    <div className="absolute inset-0 bg-slate-950/40 opacity-0 group-hover:opacity-100 rounded-xl transition-opacity flex items-center justify-center text-white">
+                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 rounded-xl transition-opacity flex items-center justify-center text-white">
                       <Icons.Plus size={14} />
                     </div>
                   </div>
@@ -1022,19 +1026,19 @@ export default function App() {
                 <input type="file" accept="image/*" onChange={handleLogoUpload} className="hidden" />
               </label>
               <div>
-                <h1 className="font-bold text-base text-slate-900 dark:text-slate-100 leading-tight">Printa Logo</h1>
-                <span className="text-[10px] text-slate-400 font-medium tracking-wide uppercase">Estúdio 3D</span>
+                <h1 className="font-bold text-base text-slate-900 dark:text-zinc-100 leading-tight">Printa Logo</h1>
+                <span className="text-[10px] text-zinc-500 font-medium tracking-wide uppercase">Estúdio 3D</span>
               </div>
             </div>
           )}
           {sidebarCollapsed && (
             <label className="relative group cursor-pointer mx-auto" title="Clique para alterar a logo da empresa">
               {settings.companyLogo ? (
-                <div className="w-10 h-10 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 flex items-center justify-center shrink-0 shadow-md">
+                <div className="w-10 h-10 rounded-xl overflow-hidden border border-slate-200 dark:border-zinc-700 bg-slate-100 dark:bg-zinc-800 flex items-center justify-center shrink-0 shadow-md">
                   <img src={settings.companyLogo} alt="Logo" className="w-full h-full object-cover" />
                 </div>
               ) : (
-                <div className="w-10 h-10 bg-blue-600 dark:bg-blue-500 text-white rounded-xl flex items-center justify-center shadow-md shadow-blue-500/20">
+                <div className="w-10 h-10 bg-orange-500 text-white rounded-xl flex items-center justify-center shadow-md shadow-orange-500/20">
                   <Icons.Cpu size={22} />
                 </div>
               )}
@@ -1043,7 +1047,7 @@ export default function App() {
           )}
           <button 
             onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-            className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            className="p-1.5 rounded-lg text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors"
           >
             <svg xmlns="http://www.w3.org/2000/svg" width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`transform transition-transform ${sidebarCollapsed ? 'rotate-180' : ''}`}><polyline points="15 18 9 12 15 6"/></svg>
           </button>
@@ -1064,10 +1068,10 @@ export default function App() {
               <button
                 key={item.id}
                 onClick={() => setActiveTab(item.id)}
-                className={`w-full flex items-center gap-3.5 px-3.5 py-3 rounded-xl font-medium text-sm transition-all ${
+                className={`w-full flex items-center gap-3.5 px-3.5 py-3 rounded-xl font-semibold text-sm transition-all ${
                   isActive 
-                    ? 'bg-blue-600 text-white shadow-md shadow-blue-500/20' 
-                    : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-200'
+                    ? 'bg-orange-500 text-zinc-950 shadow-md shadow-orange-500/20' 
+                    : 'text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800/60 hover:text-slate-900 dark:hover:text-zinc-200'
                 }`}
                 title={sidebarCollapsed ? item.label : ''}
               >
@@ -1078,21 +1082,21 @@ export default function App() {
           })}
         </nav>
 
-        <div className="p-4 border-t border-slate-100 dark:border-slate-800 space-y-2">
+        <div className="p-4 border-t border-slate-100 dark:border-zinc-800/80 space-y-2">
           {!sidebarCollapsed && user && (
-            <div className="flex items-center gap-3 px-3 py-2 mb-1 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
+            <div className="flex items-center gap-3 px-3 py-2 mb-1 rounded-xl bg-slate-50 dark:bg-[#171717] border border-slate-100 dark:border-zinc-800">
               {user.photoURL ? (
                 <img src={user.photoURL} alt={user.displayName || "Usuário"} className="w-8 h-8 rounded-full object-cover shrink-0" />
               ) : (
-                <div className="w-8 h-8 rounded-full bg-blue-600/20 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold text-xs shrink-0">
+                <div className="w-8 h-8 rounded-full bg-orange-500/20 text-orange-500 flex items-center justify-center font-bold text-xs shrink-0">
                   {(user.displayName || user.email || "V")[0].toUpperCase()}
                 </div>
               )}
               <div className="min-w-0 flex-1">
-                <p className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">
+                <p className="text-xs font-bold text-slate-900 dark:text-zinc-100 truncate">
                   {user.displayName || (user.isAnonymous ? "Modo Visitante" : "Usuário")}
                 </p>
-                <p className="text-[10px] text-slate-400 truncate">
+                <p className="text-[10px] text-zinc-500 truncate">
                   {user.email || "Dados locais"}
                 </p>
               </div>
@@ -1101,9 +1105,9 @@ export default function App() {
 
           <button 
             onClick={() => setDarkMode(!darkMode)}
-            className="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 font-medium text-sm transition-colors"
+            className="w-full flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800 font-medium text-sm transition-colors"
           >
-            {darkMode ? <Icons.Sun size={18} className="text-amber-400" /> : <Icons.Moon size={18} className="text-slate-600" />}
+            {darkMode ? <Icons.Sun size={18} className="text-orange-400" /> : <Icons.Moon size={18} className="text-slate-600" />}
             {!sidebarCollapsed && <span>{darkMode ? "Modo Claro" : "Modo Escuro"}</span>}
           </button>
 
@@ -1119,418 +1123,558 @@ export default function App() {
 
       {/* CONTEÚDO PRINCIPAL */}
       <main className="flex-1 overflow-y-auto">
-        <div className="max-w-7xl mx-auto p-8 space-y-8">
+        <div className="max-w-7xl mx-auto p-6 md:p-8 space-y-8">
           
           {/* TELA: DASHBOARD / CADASTRO DE PROJETOS */}
-          {activeTab === 'dashboard' && (
-            <>
-              <div>
-                <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50">Cálculo & Gestão de Projetos 3D</h2>
-                <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Preencha os dados do modelo para calcular com precisão os custos e margens de venda.</p>
-              </div>
+          {activeTab === 'dashboard' && (() => {
+            const liveCalc = calculateCosts(newPart);
+            const liveBatchQty = Math.max(1, parseNum(newPart.quantityProduced));
+            const liveTotalBatch = liveCalc.unitCost * liveBatchQty;
 
-              {/* FORMULÁRIO DE PROJETO */}
-              <div className="bg-white dark:bg-slate-900/90 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-8 shadow-sm">
-                <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-100 dark:border-slate-800">
-                  <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                    <Icons.Plus className="text-blue-600 dark:text-blue-400" /> 
-                    {editingPartId ? "Editar Projeto de Impressão" : "Novo Projeto de Impressão"}
-                  </h3>
-                  {editingPartId && (
-                    <button 
-                      onClick={() => { setEditingPartId(null); setNewPart(createEmptyPart()); }}
-                      className="text-xs text-slate-500 hover:underline"
+            return (
+              <>
+                <div>
+                  <span className="text-[11px] font-bold uppercase tracking-widest text-orange-500 block mb-1">Estúdio de Precificação</span>
+                  <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-zinc-50">Cálculo & Gestão de Projetos 3D</h2>
+                  <p className="text-sm text-slate-500 dark:text-zinc-400 mt-1">Preencha os dados do modelo para calcular com precisão os custos e margens de venda.</p>
+                </div>
+
+                {/* GRID PRINCIPAL: FORMULÁRIO + VITRINE AO VIVO */}
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                  
+                  {/* FORMULÁRIO DE PROJETO (COLUNA ESQUERDA) */}
+                  <div className="lg:col-span-8 bg-white dark:bg-[#121212] rounded-2xl border border-slate-200/80 dark:border-zinc-800 p-6 md:p-8 shadow-sm flex flex-col justify-between">
+                    <div>
+                      <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-100 dark:border-zinc-800">
+                        <h3 className="text-base font-bold text-slate-900 dark:text-zinc-100 flex items-center gap-2">
+                          <span className="w-7 h-7 rounded-lg bg-orange-500/15 text-orange-500 flex items-center justify-center">
+                            <Icons.Plus size={16} />
+                          </span>
+                          {editingPartId ? "Editar Projeto de Impressão" : "Novo Projeto de Impressão"}
+                        </h3>
+                        {editingPartId ? (
+                          <button 
+                            type="button"
+                            onClick={() => { setEditingPartId(null); setNewPart(createEmptyPart()); }}
+                            className="text-xs font-semibold text-orange-500 hover:underline"
+                          >
+                            Cancelar Edição
+                          </button>
+                        ) : (
+                          <span className="text-xs text-zinc-500 hidden sm:inline">comece pela foto da peça</span>
+                        )}
+                      </div>
+
+                      <form id="project-form" onSubmit={saveProjectPart} className="space-y-5">
+                        
+                        {/* FOTO DA PEÇA */}
+                        <div>
+                          <label className="block text-[11px] font-bold text-slate-600 dark:text-zinc-400 uppercase tracking-wider mb-2">Foto da Peça</label>
+                          {newPart.imageUrl ? (
+                            <div className="relative w-full h-44 rounded-2xl overflow-hidden border border-slate-200 dark:border-zinc-800 bg-slate-100 dark:bg-[#18181b] shadow-inner group">
+                              <img src={newPart.imageUrl} alt="Preview" className="w-full h-full object-cover" />
+                              <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
+                                <label className="px-4 py-2 bg-white/95 hover:bg-white text-zinc-900 rounded-xl text-xs font-bold cursor-pointer shadow-lg transition-transform hover:scale-105">
+                                  Trocar foto
+                                  <input type="file" accept="image/*" onChange={handleProjectImageUpload} className="hidden" />
+                                </label>
+                                <button 
+                                  type="button" 
+                                  onClick={() => setNewPart(p => ({ ...p, imageUrl: "" }))}
+                                  className="px-4 py-2 bg-red-600/90 hover:bg-red-600 text-white rounded-xl text-xs font-bold shadow-lg transition-transform hover:scale-105"
+                                >
+                                  Remover
+                                </button>
+                              </div>
+                            </div>
+                          ) : (
+                            <label className="w-full h-32 rounded-2xl border-2 border-dashed border-slate-300 dark:border-zinc-800 hover:border-orange-500 dark:hover:border-orange-500 bg-slate-50/50 dark:bg-[#18181b]/60 flex flex-col items-center justify-center cursor-pointer transition-all group">
+                              <div className="p-2.5 rounded-xl bg-white dark:bg-zinc-800 text-zinc-400 group-hover:text-orange-500 shadow-sm transition-colors mb-2">
+                                <Icons.Image size={20} />
+                              </div>
+                              <span className="text-xs font-semibold text-slate-600 dark:text-zinc-400 group-hover:text-zinc-200 transition-colors">Clique para enviar a foto da peça</span>
+                              <input type="file" accept="image/*" onChange={handleProjectImageUpload} className="hidden" />
+                            </label>
+                          )}
+                        </div>
+
+                        {/* IDENTIFICAÇÃO E DADOS BÁSICOS */}
+                        <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+                          <div className="md:col-span-5">
+                            <label className="block text-[11px] font-bold text-slate-600 dark:text-zinc-400 uppercase tracking-wider mb-2">Nome do Projeto *</label>
+                            <input 
+                              type="text" 
+                              required
+                              placeholder="Ex: Suporte Headset"
+                              value={newPart.name}
+                              onChange={e => setNewPart(p => ({ ...p, name: e.target.value }))}
+                              className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-[#18181b] text-slate-900 dark:text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-orange-500 text-sm font-medium transition-all"
+                            />
+                          </div>
+
+                          <div className="md:col-span-4">
+                            <label className="block text-[11px] font-bold text-slate-600 dark:text-zinc-400 uppercase tracking-wider mb-2">Nome do Arquivo 3D</label>
+                            <input 
+                              type="text" 
+                              placeholder="Ex: modelo.stl"
+                              value={newPart.fileName}
+                              onChange={e => setNewPart(p => ({ ...p, fileName: e.target.value }))}
+                              className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-[#18181b] text-slate-900 dark:text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-orange-500 text-sm font-medium transition-all"
+                            />
+                          </div>
+
+                          <div className="md:col-span-3">
+                            <label className="block text-[11px] font-bold text-slate-600 dark:text-zinc-400 uppercase tracking-wider mb-2">Qtd Lote</label>
+                            <input 
+                              type="number" 
+                              min="1"
+                              value={newPart.quantityProduced}
+                              onChange={e => setNewPart(p => ({ ...p, quantityProduced: parseInt(e.target.value) || 1 }))}
+                              className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-[#18181b] text-slate-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-orange-500 text-sm font-medium transition-all"
+                            />
+                          </div>
+                        </div>
+
+                        {/* LINK DO MODELO */}
+                        <div>
+                          <label className="block text-[11px] font-bold text-slate-600 dark:text-zinc-400 uppercase tracking-wider mb-2">Link do Modelo (MakerWorld / Thingiverse / etc)</label>
+                          <input 
+                            type="url" 
+                            placeholder="https://makerworld.com/pt/models/..."
+                            value={newPart.modelUrl || ""}
+                            onChange={e => setNewPart(p => ({ ...p, modelUrl: e.target.value }))}
+                            className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-[#18181b] text-slate-900 dark:text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-orange-500 text-sm font-medium transition-all"
+                          />
+                        </div>
+
+                        {/* OBSERVAÇÕES */}
+                        <div>
+                          <label className="block text-[11px] font-bold text-slate-600 dark:text-zinc-400 uppercase tracking-wider mb-2">Observações da Peça / Modelo</label>
+                          <textarea 
+                            rows="2"
+                            placeholder="Ex: Parâmetros de impressão, tipo de suporte, acabamento necessário..."
+                            value={newPart.notes}
+                            onChange={e => setNewPart(p => ({ ...p, notes: e.target.value }))}
+                            className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-[#18181b] text-slate-900 dark:text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-orange-500 text-sm font-medium resize-none transition-all"
+                          />
+                        </div>
+
+                        {/* TEMPOS E CUSTOS OPERACIONAIS */}
+                        <div className="p-4 rounded-2xl bg-slate-50/70 dark:bg-[#161618] border border-slate-200/70 dark:border-zinc-800/80 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3.5">
+                          <div>
+                            <label className="block text-[10px] font-bold text-slate-600 dark:text-zinc-400 uppercase tracking-wider mb-1.5">Impressão (HH:MM)</label>
+                            <input 
+                              type="text" 
+                              placeholder="04:30"
+                              value={newPart.printTime}
+                              onChange={e => setNewPart(p => ({ ...p, printTime: e.target.value }))}
+                              className="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#121212] text-slate-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-orange-500 text-sm font-medium"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block text-[10px] font-bold text-slate-600 dark:text-zinc-400 uppercase tracking-wider mb-1.5">Trabalho (HH:MM)</label>
+                            <input 
+                              type="text" 
+                              placeholder="00:30"
+                              value={newPart.extraLaborHours}
+                              onChange={e => setNewPart(p => ({ ...p, extraLaborHours: e.target.value }))}
+                              className="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#121212] text-slate-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-orange-500 text-sm font-medium"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block text-[10px] font-bold text-slate-600 dark:text-zinc-400 uppercase tracking-wider mb-1.5">Custo Fixo (R$)</label>
+                            <input 
+                              type="text" 
+                              placeholder="0.00"
+                              value={newPart.manualAdditionalCosts}
+                              onChange={e => setNewPart(p => ({ ...p, manualAdditionalCosts: e.target.value }))}
+                              className="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#121212] text-slate-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-orange-500 text-sm font-medium"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block text-[10px] font-bold text-slate-600 dark:text-zinc-400 uppercase tracking-wider mb-1.5">Custo Fixo (%)</label>
+                            <input 
+                              type="text" 
+                              placeholder="0"
+                              value={newPart.manualAdditionalPercent || ""}
+                              onChange={e => setNewPart(p => ({ ...p, manualAdditionalPercent: e.target.value }))}
+                              className="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#121212] text-slate-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-orange-500 text-sm font-medium"
+                            />
+                          </div>
+                        </div>
+
+                        {/* FILAMENTOS E INSUMOS */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-3 border-t border-slate-100 dark:border-zinc-800">
+                          
+                          {/* FILAMENTOS UTILIZADOS */}
+                          <div className="space-y-3">
+                            <div className="flex justify-between items-center">
+                              <label className="text-[11px] font-bold text-slate-600 dark:text-zinc-400 uppercase tracking-wider">Filamentos Utilizados</label>
+                              <button 
+                                type="button"
+                                onClick={() => setNewPart(p => ({ ...p, usedFilaments: [...p.usedFilaments, { filamentId: "", grams: "" }] }))}
+                                className="text-xs font-bold text-orange-500 hover:text-orange-400 inline-flex items-center gap-1"
+                              >
+                                + Adicionar
+                              </button>
+                            </div>
+
+                            {newPart.usedFilaments.map((uf, idx) => (
+                              <div key={idx} className="flex gap-2 items-center">
+                                <select 
+                                  value={uf.filamentId}
+                                  onChange={e => {
+                                    const val = e.target.value;
+                                    setNewPart(p => {
+                                      const list = [...p.usedFilaments];
+                                      list[idx].filamentId = val;
+                                      return { ...p, usedFilaments: list };
+                                    });
+                                  }}
+                                  className="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-[#18181b] text-slate-900 dark:text-zinc-100 text-xs focus:outline-none focus:ring-2 focus:ring-orange-500"
+                                >
+                                  <option value="">Selecione o filamento...</option>
+                                  {filaments.map(f => (
+                                    <option key={f.id} value={f.id}>{f.name} ({f.brand} - R$ {f.priceKg}/kg)</option>
+                                  ))}
+                                </select>
+                                <input 
+                                  type="text" 
+                                  placeholder="g"
+                                  value={uf.grams}
+                                  onChange={e => {
+                                    const val = e.target.value;
+                                    setNewPart(p => {
+                                      const list = [...p.usedFilaments];
+                                      list[idx].grams = val;
+                                      return { ...p, usedFilaments: list };
+                                    });
+                                  }}
+                                  className="w-20 px-3 py-2 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-[#18181b] text-slate-900 dark:text-zinc-100 text-xs focus:outline-none focus:ring-2 focus:ring-orange-500"
+                                />
+                                <button 
+                                  type="button" 
+                                  onClick={() => {
+                                    setNewPart(p => ({ ...p, usedFilaments: p.usedFilaments.filter((_, i) => i !== idx) }));
+                                  }}
+                                  className="p-2 text-zinc-500 hover:text-red-500 transition-colors"
+                                  title="Excluir linha"
+                                >
+                                  <Icons.Trash size={15} />
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+
+                          {/* ITENS DO ALMOXARIFADO */}
+                          <div className="space-y-3">
+                            <div className="flex justify-between items-center">
+                              <label className="text-[11px] font-bold text-slate-600 dark:text-zinc-400 uppercase tracking-wider">Itens do Almoxarifado</label>
+                              <button 
+                                type="button"
+                                onClick={() => setNewPart(p => ({ ...p, usedComponents: [...p.usedComponents, { componentId: "", quantity: 1 }] }))}
+                                className="text-xs font-bold text-emerald-500 hover:text-emerald-400 inline-flex items-center gap-1"
+                              >
+                                + Adicionar
+                              </button>
+                            </div>
+
+                            {newPart.usedComponents.length === 0 ? (
+                              <div className="p-3 rounded-xl border border-dashed border-slate-200 dark:border-zinc-800 text-[11px] text-zinc-500 text-center">
+                                Nenhum item vinculado. Some parafusos, ímãs e embalagens ao custo.
+                              </div>
+                            ) : (
+                              newPart.usedComponents.map((uc, idx) => (
+                                <div key={idx} className="flex gap-2 items-center">
+                                  <select 
+                                    value={uc.componentId}
+                                    onChange={e => {
+                                      const val = e.target.value;
+                                      setNewPart(p => {
+                                        const list = [...p.usedComponents];
+                                        list[idx].componentId = val;
+                                        return { ...p, usedComponents: list };
+                                      });
+                                    }}
+                                    className="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-[#18181b] text-slate-900 dark:text-zinc-100 text-xs focus:outline-none focus:ring-2 focus:ring-orange-500"
+                                  >
+                                    <option value="">Selecione o item...</option>
+                                    {components.map(c => (
+                                      <option key={c.id} value={c.id}>{c.name} (R$ {c.unitPrice}/un)</option>
+                                    ))}
+                                  </select>
+                                  <input 
+                                    type="number" 
+                                    min="1"
+                                    placeholder="Qtd"
+                                    value={uc.quantity}
+                                    onChange={e => {
+                                      const val = e.target.value;
+                                      setNewPart(p => {
+                                        const list = [...p.usedComponents];
+                                        list[idx].quantity = val;
+                                        return { ...p, usedComponents: list };
+                                      });
+                                    }}
+                                    className="w-20 px-3 py-2 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-[#18181b] text-slate-900 dark:text-zinc-100 text-xs focus:outline-none focus:ring-2 focus:ring-orange-500"
+                                  />
+                                  <button 
+                                    type="button" 
+                                    onClick={() => {
+                                      setNewPart(p => ({ ...p, usedComponents: p.usedComponents.filter((_, i) => i !== idx) }));
+                                    }}
+                                    className="p-2 text-zinc-500 hover:text-red-500 transition-colors"
+                                    title="Excluir linha"
+                                  >
+                                    <Icons.Trash size={15} />
+                                  </button>
+                                </div>
+                              ))
+                            )}
+                          </div>
+
+                        </div>
+                      </form>
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-6 mt-6 border-t border-slate-100 dark:border-zinc-800">
+                      <span className="text-[11px] text-zinc-500">Filamento + energia + máquina + mão de obra + fixos ÷ lote</span>
+                      <button 
+                        type="submit" 
+                        form="project-form"
+                        className="px-7 py-3 bg-orange-500 hover:bg-orange-400 text-zinc-950 rounded-xl text-sm font-bold shadow-lg shadow-orange-500/20 transition-all inline-flex items-center justify-center gap-2"
+                      >
+                        <Icons.Plus size={16} />
+                        {editingPartId ? "Atualizar Projeto no Catálogo" : "Salvar no Catálogo"}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* CARD LATERAL: VITRINE DE PREÇO AO VIVO */}
+                  <div className="lg:col-span-4 bg-white dark:bg-[#121212] rounded-2xl border border-slate-200/80 dark:border-zinc-800 p-6 shadow-sm flex flex-col justify-between">
+                    {(() => {
+                      const mlScenarios = calculateMarketplaceScenarios(liveCalc.unitCost, settings.mpTargetMargin || 45, settings.defaultPricingMode || 'margin', settings.defaultTargetPrice || '29.90');
+                      const bestMl = mlScenarios.scenarios.find(s => s.channel === "Mercado Livre") || mlScenarios.bestOption;
+                      const bestShopee = mlScenarios.scenarios.find(s => s.channel === "Shopee");
+
+                      return (
+                        <div className="space-y-5">
+                          <div className="flex items-center justify-between">
+                            <span className="text-[11px] font-bold uppercase tracking-widest text-zinc-400">Vitrine de Preço</span>
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-orange-500/15 border border-orange-500/30 text-[10px] font-bold text-orange-400 uppercase tracking-wider">
+                              <span className="w-1.5 h-1.5 rounded-full bg-orange-500 animate-pulse" />
+                              ao vivo
+                            </span>
+                          </div>
+
+                          {/* DESTAQUE PRINCIPAL: CUSTO UNITÁRIO BRUTO */}
+                          <div className="p-5 rounded-2xl bg-gradient-to-br from-orange-500 via-orange-500 to-amber-500 text-zinc-950 shadow-lg shadow-orange-500/20">
+                            <span className="text-[10px] font-extrabold uppercase tracking-wider text-zinc-900/80 block">Custo Unitário (Bruto)</span>
+                            <div className="text-3xl font-black tracking-tight mt-1">
+                              {formatCurrency(liveCalc.unitCost)}
+                            </div>
+                            <span className="text-[11px] font-semibold text-zinc-900/80 mt-1 block">
+                              Custo total de produção por peça
+                            </span>
+                          </div>
+
+                          {/* COMPOSIÇÃO DETALHADA DE CUSTOS */}
+                          <div className="space-y-2 pt-1">
+                            <div className="flex justify-between items-center text-xs text-zinc-400">
+                              <span>Filamento</span>
+                              <span className="font-medium text-zinc-300">{formatCurrency(liveCalc.filamentsTotalCost)}</span>
+                            </div>
+
+                            <div className="flex justify-between items-center text-xs text-zinc-400">
+                              <span>Energia & Máquina</span>
+                              <span className="font-medium text-zinc-300">{formatCurrency(liveCalc.energyCost + liveCalc.machineDepreciation)}</span>
+                            </div>
+
+                            <div className="flex justify-between items-center text-xs text-zinc-400">
+                              <span>Mão de obra</span>
+                              <span className="font-medium text-zinc-300">{formatCurrency(liveCalc.laborCost)}</span>
+                            </div>
+
+                            <div className="flex justify-between items-center text-xs text-zinc-400">
+                              <span>Almoxarifado</span>
+                              <span className="font-medium text-zinc-300">{formatCurrency(liveCalc.componentsTotalCost)}</span>
+                            </div>
+
+                            <div className="flex justify-between items-center text-xs text-zinc-400">
+                              <span>Custos fixos (R$ + %)</span>
+                              <span className="font-medium text-zinc-300">{formatCurrency(liveCalc.manualAdditional + liveCalc.percentCostValue)}</span>
+                            </div>
+
+                            <div className="flex justify-between items-center text-xs pt-2 border-t border-slate-100 dark:border-zinc-800 text-zinc-400">
+                              <span>Total do lote ({liveBatchQty} un)</span>
+                              <span className="font-bold text-orange-400">{formatCurrency(liveTotalBatch)}</span>
+                            </div>
+                          </div>
+
+                          {/* PREÇOS DE VENDA (VAREJO & ATACADO) ABAIXO DA LISTA */}
+                          <div className="grid grid-cols-2 gap-3 pt-2">
+                            <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#18181b] border border-slate-200/80 dark:border-zinc-800">
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 block">Varejo ({settings.retailMargin}%)</span>
+                              <div className="text-base font-extrabold text-emerald-500 mt-0.5">
+                                {formatCurrency(liveCalc.retailPrice)}
+                              </div>
+                            </div>
+                            <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#18181b] border border-slate-200/80 dark:border-zinc-800">
+                              <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 block">Atacado ({settings.wholesaleMargin}%)</span>
+                              <div className="text-base font-extrabold text-orange-400 mt-0.5">
+                                {formatCurrency(liveCalc.wholesalePrice)}
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* SUGESTÕES DE MARKETPLACES (MERCADO LIVRE E SHOPEE) ABAIXO */}
+                          <div className="space-y-2.5 pt-2 border-t border-slate-100 dark:border-zinc-800">
+                            {bestMl && (
+                              <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#18181b] border border-slate-200 dark:border-zinc-800 flex justify-between items-center">
+                                <div>
+                                  <span className="text-[10px] font-bold text-amber-400 uppercase block">Mercado Livre ({bestMl.offerType})</span>
+                                  <span className="text-sm font-extrabold text-white">{formatCurrency(bestMl.finalPrice)}</span>
+                                </div>
+                                <span className="text-xs font-semibold text-emerald-500">Lucro: {formatCurrency(bestMl.netProfit)}</span>
+                              </div>
+                            )}
+
+                            {bestShopee && (
+                              <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#18181b] border border-slate-200 dark:border-zinc-800 flex justify-between items-center">
+                                <div>
+                                  <span className="text-[10px] font-bold text-orange-400 uppercase block">Shopee (Padrão)</span>
+                                  <span className="text-sm font-extrabold text-white">{formatCurrency(bestShopee.finalPrice)}</span>
+                                </div>
+                                <span className="text-xs font-semibold text-emerald-500">Lucro: {formatCurrency(bestShopee.netProfit)}</span>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })()}
+
+                    <div className="pt-4 mt-4 border-t border-slate-100 dark:border-zinc-800/80">
+                      <p className="text-[11px] text-zinc-500 leading-relaxed">
+                        Mão de obra a {formatCurrency(parseNum(settings.myHourlyRate))}/h • Energia a {formatCurrency(parseNum(settings.energyKwhPrice))}/kWh. Recalculado em tempo real.
+                      </p>
+                    </div>
+                  </div>
+
+                </div>
+
+                {/* Tabela de Projetos Cadastrados */}
+                <div className="bg-white dark:bg-[#121212] rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-sm">
+                  <div className="p-6 border-b border-slate-100 dark:border-zinc-800 flex justify-between items-center">
+                    <h3 
+                      onClick={() => setActiveTab('catalog')} 
+                      className="text-base font-bold text-slate-900 dark:text-zinc-100 cursor-pointer hover:text-orange-500 transition-colors"
                     >
-                      Cancelar Edição
+                      Projetos Recentes
+                    </h3>
+                    <button 
+                      onClick={() => setActiveTab('catalog')} 
+                      className="text-xs font-bold text-orange-500 hover:underline"
+                    >
+                      Ver catálogo completo →
                     </button>
+                  </div>
+
+                  {parts.length === 0 ? (
+                    <div className="p-12 text-center text-zinc-500">
+                      Nenhum projeto cadastrado ainda. Preencha o formulário acima para calcular.
+                    </div>
+                  ) : (
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-sm">
+                        <thead className="bg-slate-50/70 dark:bg-[#18181b] text-xs uppercase text-zinc-400 font-semibold border-b border-slate-100 dark:border-zinc-800">
+                          <tr>
+                            <th className="py-3.5 px-6">Nome do Projeto</th>
+                            <th className="py-3.5 px-4 text-center">Tempo</th>
+                            <th className="py-3.5 px-4 text-right">Custo Produção (Un)</th>
+                            <th className="py-3.5 px-4 text-right">Preço Varejo</th>
+                            <th className="py-3.5 px-4 text-right">Preço Atacado</th>
+                            <th className="py-3.5 px-6 text-center">Ações</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100 dark:divide-zinc-800/70">
+                          {parts.slice(0, 5).map(part => {
+                            const calc = calculateCosts(part);
+                            return (
+                              <tr key={part.id} className="hover:bg-slate-50/50 dark:hover:bg-zinc-800/40 transition-colors cursor-pointer" onClick={() => setViewPartModal({ ...part, calc })}>
+                                <td className="py-4 px-6">
+                                  <div className="flex items-center gap-3">
+                                    <div 
+                                      className="relative w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#18181b] border border-slate-200/80 dark:border-zinc-800 flex items-center justify-center shrink-0"
+                                      onMouseEnter={(e) => {
+                                        if (!part.imageUrl) return;
+                                        const rect = e.currentTarget.getBoundingClientRect();
+                                        setHoveredImage({ url: part.imageUrl, name: part.name, top: rect.top - 10, left: rect.left + 50 });
+                                      }}
+                                      onMouseLeave={() => setHoveredImage(null)}
+                                    >
+                                      {part.imageUrl ? (
+                                        <img src={part.imageUrl} alt={part.name} className="w-full h-full object-cover rounded-xl" />
+                                      ) : (
+                                        <Icons.Box size={18} className="text-zinc-500" />
+                                      )}
+                                    </div>
+                                    <div>
+                                      <span className="font-semibold text-slate-900 dark:text-zinc-100 block">{part.name}</span>
+                                      {part.fileName && (
+                                        <span className="text-xs text-zinc-500 font-mono block">
+                                          📄 {part.fileName}
+                                        </span>
+                                      )}
+                                    </div>
+                                  </div>
+                                </td>
+                                <td className="py-4 px-4 text-center text-zinc-400 text-xs">{part.printTime} h</td>
+                                <td className="py-4 px-4 text-right font-medium text-slate-700 dark:text-zinc-300">{formatCurrency(calc.unitCost)}</td>
+                                <td className="py-4 px-4 text-right font-bold text-emerald-500">{formatCurrency(calc.retailPrice)}</td>
+                                <td className="py-4 px-4 text-right font-semibold text-orange-400">{formatCurrency(calc.wholesalePrice)}</td>
+                                <td className="py-4 px-6 text-center" onClick={(e) => e.stopPropagation()}>
+                                  <div className="flex items-center justify-center gap-2">
+                                    <button 
+                                      onClick={() => {
+                                        setSelectedPartForQuote({ ...part, calc });
+                                        setQuoteModalOpen(true);
+                                      }}
+                                      className="p-1.5 text-orange-500 hover:bg-orange-500/15 rounded-lg transition-colors"
+                                    >
+                                      <Icons.Quote size={16} />
+                                    </button>
+                                    <button 
+                                      onClick={() => {
+                                        setEditingPartId(part.id);
+                                        setNewPart(part);
+                                        setActiveTab('dashboard');
+                                      }}
+                                      className="p-1.5 text-zinc-400 hover:text-zinc-200 transition-colors"
+                                    >
+                                      <Icons.Pencil size={16} />
+                                    </button>
+                                    <button 
+                                      onClick={() => setDeleteModal({ isOpen: true, type: 'parts', id: part.id, title: part.name })}
+                                      className="p-1.5 text-zinc-500 hover:text-red-500 transition-colors"
+                                    >
+                                      <Icons.Trash size={16} />
+                                    </button>
+                                  </div>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
                   )}
                 </div>
-
-                <form onSubmit={saveProjectPart} className="space-y-6">
-                  
-                  {/* FOTO DA PEÇA (LARGURA TOTAL NO TOPO) */}
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">Foto da Peça</label>
-                    {newPart.imageUrl ? (
-                      <div className="relative w-full h-44 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 shadow-inner group">
-                        <img src={newPart.imageUrl} alt="Preview" className="w-full h-full object-cover" />
-                        <div className="absolute inset-0 bg-slate-950/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
-                          <label className="px-4 py-2 bg-white/90 hover:bg-white text-slate-900 rounded-xl text-xs font-semibold cursor-pointer shadow-lg transition-transform hover:scale-105">
-                            Trocar foto
-                            <input type="file" accept="image/*" onChange={handleProjectImageUpload} className="hidden" />
-                          </label>
-                          <button 
-                            type="button" 
-                            onClick={() => setNewPart(p => ({ ...p, imageUrl: "" }))}
-                            className="px-4 py-2 bg-red-600/90 hover:bg-red-600 text-white rounded-xl text-xs font-semibold shadow-lg transition-transform hover:scale-105"
-                          >
-                            Remover
-                          </button>
-                        </div>
-                      </div>
-                    ) : (
-                      <label className="w-full h-32 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-blue-500 dark:hover:border-blue-500 bg-slate-50/50 dark:bg-slate-800/40 flex flex-col items-center justify-center cursor-pointer transition-all group">
-                        <div className="p-3 rounded-full bg-white dark:bg-slate-800 text-slate-400 group-hover:text-blue-500 shadow-sm transition-colors mb-2">
-                          <Icons.Image size={22} />
-                        </div>
-                        <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">Clique para enviar a foto da peça</span>
-                        <input type="file" accept="image/*" onChange={handleProjectImageUpload} className="hidden" />
-                      </label>
-                    )}
-                  </div>
-
-                  {/* IDENTIFICAÇÃO E DADOS BÁSICOS */}
-                  <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
-                    <div className="md:col-span-5">
-                      <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">Nome do Projeto *</label>
-                      <input 
-                        type="text" 
-                        required
-                        placeholder="Ex: Suporte Headset"
-                        value={newPart.name}
-                        onChange={e => setNewPart(p => ({ ...p, name: e.target.value }))}
-                        className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-medium"
-                      />
-                    </div>
-
-                    <div className="md:col-span-4">
-                      <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">Nome do Arquivo 3D</label>
-                      <input 
-                        type="text" 
-                        placeholder="Ex: modelo.stl"
-                        value={newPart.fileName}
-                        onChange={e => setNewPart(p => ({ ...p, fileName: e.target.value }))}
-                        className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-medium"
-                      />
-                    </div>
-
-                    <div className="md:col-span-3">
-                      <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">Qtd Lote</label>
-                      <input 
-                        type="number" 
-                        min="1"
-                        value={newPart.quantityProduced}
-                        onChange={e => setNewPart(p => ({ ...p, quantityProduced: parseInt(e.target.value) || 1 }))}
-                        className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-medium"
-                      />
-                    </div>
-                  </div>
-
-                  {/* LINK DO MODELO (MAKERWORLD, THINGIVERSE, ETC) */}
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">Link do Modelo (MakerWorld / Thingiverse / etc)</label>
-                    <input 
-                      type="url" 
-                      placeholder="https://makerworld.com/pt/models/..."
-                      value={newPart.modelUrl || ""}
-                      onChange={e => setNewPart(p => ({ ...p, modelUrl: e.target.value }))}
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-medium"
-                    />
-                  </div>
-
-                  {/* OBSERVAÇÕES */}
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">Observações da Peça / Modelo</label>
-                    <textarea 
-                      rows="2"
-                      placeholder="Ex: Parâmetros de impressão, tipo de suporte, acabamento necessário..."
-                      value={newPart.notes}
-                      onChange={e => setNewPart(p => ({ ...p, notes: e.target.value }))}
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-medium resize-none"
-                    />
-                  </div>
-
-                  {/* TEMPOS E CUSTOS OPERACIONAIS */}
-                  <div className="grid grid-cols-1 md:grid-cols-4 gap-4 pt-2">
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">Tempo de Impressão (HH:MM)</label>
-                      <input 
-                        type="text" 
-                        placeholder="04:30"
-                        value={newPart.printTime}
-                        onChange={e => setNewPart(p => ({ ...p, printTime: e.target.value }))}
-                        className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-medium"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">Tempo de Trabalho (HH:MM)</label>
-                      <input 
-                        type="text" 
-                        placeholder="00:30"
-                        value={newPart.extraLaborHours}
-                        onChange={e => setNewPart(p => ({ ...p, extraLaborHours: e.target.value }))}
-                        className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-medium"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">Custo Fixo Adicional (R$)</label>
-                      <input 
-                        type="text" 
-                        placeholder="0.00"
-                        value={newPart.manualAdditionalCosts}
-                        onChange={e => setNewPart(p => ({ ...p, manualAdditionalCosts: e.target.value }))}
-                        className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-medium"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">Custo Fixo (%)</label>
-                      <input 
-                        type="text" 
-                        placeholder="0"
-                        value={newPart.manualAdditionalPercent || ""}
-                        onChange={e => setNewPart(p => ({ ...p, manualAdditionalPercent: e.target.value }))}
-                        className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-medium"
-                      />
-                    </div>
-                  </div>
-
-                  {/* FILAMENTOS E INSUMOS */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-slate-100 dark:border-slate-800">
-                    
-                    {/* FILAMENTOS UTILIZADOS */}
-                    <div className="space-y-3">
-                      <div className="flex justify-between items-center">
-                        <label className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Filamentos Utilizados</label>
-                        <button 
-                          type="button"
-                          onClick={() => setNewPart(p => ({ ...p, usedFilaments: [...p.usedFilaments, { filamentId: "", grams: "" }] }))}
-                          className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1"
-                        >
-                          + Adicionar
-                        </button>
-                      </div>
-
-                      {newPart.usedFilaments.map((uf, idx) => (
-                        <div key={idx} className="flex gap-2 items-center">
-                          <select 
-                            value={uf.filamentId}
-                            onChange={e => {
-                              const val = e.target.value;
-                              setNewPart(p => {
-                                const list = [...p.usedFilaments];
-                                list[idx].filamentId = val;
-                                return { ...p, usedFilaments: list };
-                              });
-                            }}
-                            className="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
-                          >
-                            <option value="">Selecione o filamento...</option>
-                            {filaments.map(f => (
-                              <option key={f.id} value={f.id}>{f.name} ({f.brand} - R$ {f.priceKg}/kg)</option>
-                            ))}
-                          </select>
-                          <input 
-                            type="text" 
-                            placeholder="g"
-                            value={uf.grams}
-                            onChange={e => {
-                              const val = e.target.value;
-                              setNewPart(p => {
-                                const list = [...p.usedFilaments];
-                                list[idx].grams = val;
-                                return { ...p, usedFilaments: list };
-                              });
-                            }}
-                            className="w-24 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
-                          />
-                          <button 
-                            type="button" 
-                            onClick={() => {
-                              setNewPart(p => ({ ...p, usedFilaments: p.usedFilaments.filter((_, i) => i !== idx) }));
-                            }}
-                            className="p-2 text-slate-400 hover:text-red-500 transition-colors"
-                            title="Excluir linha"
-                          >
-                            <Icons.Trash size={16} />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-
-                    {/* ITENS DO ALMOXARIFADO */}
-                    <div className="space-y-3">
-                      <div className="flex justify-between items-center">
-                        <label className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Itens do Almoxarifado</label>
-                        <button 
-                          type="button"
-                          onClick={() => setNewPart(p => ({ ...p, usedComponents: [...p.usedComponents, { componentId: "", quantity: 1 }] }))}
-                          className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline inline-flex items-center gap-1"
-                        >
-                          + Adicionar
-                        </button>
-                      </div>
-
-                      {newPart.usedComponents.map((uc, idx) => (
-                        <div key={idx} className="flex gap-2 items-center">
-                          <select 
-                            value={uc.componentId}
-                            onChange={e => {
-                              const val = e.target.value;
-                              setNewPart(p => {
-                                const list = [...p.usedComponents];
-                                list[idx].componentId = val;
-                                return { ...p, usedComponents: list };
-                              });
-                            }}
-                            className="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
-                          >
-                            <option value="">Selecione o item...</option>
-                            {components.map(c => (
-                              <option key={c.id} value={c.id}>{c.name} (R$ {c.unitPrice}/un)</option>
-                            ))}
-                          </select>
-                          <input 
-                            type="number" 
-                            min="1"
-                            placeholder="Qtd"
-                            value={uc.quantity}
-                            onChange={e => {
-                              const val = e.target.value;
-                              setNewPart(p => {
-                                const list = [...p.usedComponents];
-                                list[idx].quantity = val;
-                                return { ...p, usedComponents: list };
-                              });
-                            }}
-                            className="w-24 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
-                          />
-                          <button 
-                            type="button" 
-                            onClick={() => {
-                              setNewPart(p => ({ ...p, usedComponents: p.usedComponents.filter((_, i) => i !== idx) }));
-                            }}
-                            className="p-2 text-slate-400 hover:text-red-500 transition-colors"
-                            title="Excluir linha"
-                          >
-                            <Icons.Trash size={16} />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-
-                  </div>
-
-                  <div className="flex justify-end pt-4">
-                    <button type="submit" className="px-8 py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-sm font-semibold shadow-lg shadow-blue-500/20 transition-all">
-                      {editingPartId ? "Salvar Alterações do Projeto" : "Salvar no Catálogo"}
-                    </button>
-                  </div>
-
-                </form>
-              </div>
-
-              {/* Tabela de Projetos Cadastrados */}
-              <div className="bg-white dark:bg-slate-900/90 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
-                <div className="p-6 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center">
-                  <h3 
-                    onClick={() => setActiveTab('catalog')} 
-                    className="text-base font-bold text-slate-900 dark:text-slate-100 cursor-pointer hover:text-blue-600 transition-colors"
-                  >
-                    Projetos Recentes
-                  </h3>
-                  <button 
-                    onClick={() => setActiveTab('catalog')} 
-                    className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline"
-                  >
-                    Ver catálogo completo →
-                  </button>
-                </div>
-
-                {parts.length === 0 ? (
-                  <div className="p-12 text-center text-slate-400">
-                    Nenhum projeto cadastrado ainda. Preencha o formulário acima para calcular.
-                  </div>
-                ) : (
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-sm">
-                      <thead className="bg-slate-50/70 dark:bg-slate-800/40 text-xs uppercase text-slate-400 font-semibold border-b border-slate-100 dark:border-slate-800">
-                        <tr>
-                          <th className="py-3.5 px-6">Nome do Projeto</th>
-                          <th className="py-3.5 px-4 text-center">Tempo</th>
-                          <th className="py-3.5 px-4 text-right">Custo Produção (Un)</th>
-                          <th className="py-3.5 px-4 text-right">Preço Varejo</th>
-                          <th className="py-3.5 px-4 text-right">Preço Atacado</th>
-                          <th className="py-3.5 px-6 text-center">Ações</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
-                        {parts.slice(0, 5).map(part => {
-                          const calc = calculateCosts(part);
-                          return (
-                            <tr key={part.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors cursor-pointer" onClick={() => setViewPartModal({ ...part, calc })}>
-                              <td className="py-4 px-6">
-                                <div className="flex items-center gap-3">
-                                  <div 
-                                    className="relative w-11 h-11 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center shrink-0"
-                                    onMouseEnter={(e) => {
-                                      if (!part.imageUrl) return;
-                                      const rect = e.currentTarget.getBoundingClientRect();
-                                      setHoveredImage({ url: part.imageUrl, name: part.name, top: rect.top - 10, left: rect.left + 50 });
-                                    }}
-                                    onMouseLeave={() => setHoveredImage(null)}
-                                  >
-                                    {part.imageUrl ? (
-                                      <img src={part.imageUrl} alt={part.name} className="w-full h-full object-cover rounded-xl" />
-                                    ) : (
-                                      <Icons.Box size={18} className="text-slate-400 dark:text-slate-500" />
-                                    )}
-                                  </div>
-                                  <div>
-                                    <span className="font-semibold text-slate-900 dark:text-slate-100 block">{part.name}</span>
-                                    {part.fileName && (
-                                      <span className="text-xs text-slate-400 dark:text-slate-500 font-mono block">
-                                        📄 {part.fileName}
-                                      </span>
-                                    )}
-                                  </div>
-                                </div>
-                              </td>
-                              <td className="py-4 px-4 text-center text-slate-500 dark:text-slate-400 text-xs">{part.printTime} h</td>
-                              <td className="py-4 px-4 text-right font-medium text-slate-700 dark:text-slate-300">{formatCurrency(calc.unitCost)}</td>
-                              <td className="py-4 px-4 text-right font-bold text-emerald-600 dark:text-emerald-400">{formatCurrency(calc.retailPrice)}</td>
-                              <td className="py-4 px-4 text-right font-semibold text-amber-600 dark:text-amber-400">{formatCurrency(calc.wholesalePrice)}</td>
-                              <td className="py-4 px-6 text-center" onClick={(e) => e.stopPropagation()}>
-                                <div className="flex items-center justify-center gap-2">
-                                  <button 
-                                    onClick={() => {
-                                      setSelectedPartForQuote({ ...part, calc });
-                                      setQuoteModalOpen(true);
-                                    }}
-                                    className="p-1.5 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 rounded-lg transition-colors"
-                                  >
-                                    <Icons.Quote size={16} />
-                                  </button>
-                                  <button 
-                                    onClick={() => {
-                                      setEditingPartId(part.id);
-                                      setNewPart(part);
-                                      setActiveTab('dashboard');
-                                    }}
-                                    className="p-1.5 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition-colors"
-                                  >
-                                    <Icons.Pencil size={16} />
-                                  </button>
-                                  <button 
-                                    onClick={() => setDeleteModal({ isOpen: true, type: 'parts', id: part.id, title: part.name })}
-                                    className="p-1.5 text-slate-400 hover:text-red-500 transition-colors"
-                                  >
-                                    <Icons.Trash size={16} />
-                                  </button>
-                                </div>
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-              </div>
-            </>
-          )}
+              </>
+            );
+          })()}
 
           {/* TELA: CATÁLOGO COMPLETO */}
           {activeTab === 'catalog' && (
@@ -1539,16 +1683,16 @@ export default function App() {
                 <div>
                   <button 
                     onClick={() => setActiveTab('dashboard')} 
-                    className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline mb-1 inline-flex items-center gap-1"
+                    className="text-xs font-bold text-orange-500 hover:underline mb-1 inline-flex items-center gap-1"
                   >
                     ← Voltar ao Início / Cadastro
                   </button>
-                  <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50">Catálogo Completo de Projetos</h2>
-                  <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Pesquise, filtre e ordene todos os seus modelos salvos.</p>
+                  <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-zinc-50">Catálogo Completo de Projetos</h2>
+                  <p className="text-sm text-slate-500 dark:text-zinc-400 mt-1">Pesquise, filtre e ordene todos os seus modelos salvos.</p>
                 </div>
 
                 <div className="relative w-full md:w-72">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-400">
                     <Icons.Search size={16} />
                   </div>
                   <input 
@@ -1556,47 +1700,47 @@ export default function App() {
                     placeholder="Buscar por nome do projeto..." 
                     value={catalogSearch}
                     onChange={e => setCatalogSearch(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-medium text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#121212] text-sm font-medium text-slate-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-orange-500 shadow-sm"
                   />
                 </div>
               </div>
 
-              <div className="bg-white dark:bg-slate-900/90 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+              <div className="bg-white dark:bg-[#121212] rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-sm overflow-hidden">
                 {sortedParts.length === 0 ? (
-                  <div className="p-16 text-center text-slate-400">
+                  <div className="p-16 text-center text-zinc-500">
                     <Icons.Search size={36} className="mx-auto mb-3 opacity-40" />
                     <p className="text-sm font-semibold">Nenhum projeto encontrado para "{catalogSearch}"</p>
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-sm">
-                      <thead className="bg-slate-50/70 dark:bg-slate-800/40 text-xs uppercase text-slate-400 font-semibold border-b border-slate-100 dark:border-slate-800 select-none">
+                      <thead className="bg-slate-50/70 dark:bg-[#18181b] text-xs uppercase text-zinc-400 font-semibold border-b border-slate-100 dark:border-zinc-800 select-none">
                         <tr>
-                          <th className="py-3.5 px-6 cursor-pointer hover:text-slate-700 dark:hover:text-slate-200" onClick={() => handleSort('name')}>
+                          <th className="py-3.5 px-6 cursor-pointer hover:text-zinc-200" onClick={() => handleSort('name')}>
                             <div className="flex items-center gap-1.5">
                               Nome do Projeto
                               {sortConfig.key === 'name' && (<span>{sortConfig.direction === 'asc' ? '▲' : '▼'}</span>)}
                             </div>
                           </th>
-                          <th className="py-3.5 px-4 text-center cursor-pointer hover:text-slate-700 dark:hover:text-slate-200" onClick={() => handleSort('time')}>
+                          <th className="py-3.5 px-4 text-center cursor-pointer hover:text-zinc-200" onClick={() => handleSort('time')}>
                             <div className="flex items-center justify-center gap-1.5">
                               Tempo
                               {sortConfig.key === 'time' && (<span>{sortConfig.direction === 'asc' ? '▲' : '▼'}</span>)}
                             </div>
                           </th>
-                          <th className="py-3.5 px-4 text-right cursor-pointer hover:text-slate-700 dark:hover:text-slate-200" onClick={() => handleSort('cost')}>
+                          <th className="py-3.5 px-4 text-right cursor-pointer hover:text-zinc-200" onClick={() => handleSort('cost')}>
                             <div className="flex items-center justify-end gap-1.5">
                               Custo Produção (Un)
                               {sortConfig.key === 'cost' && (<span>{sortConfig.direction === 'asc' ? '▲' : '▼'}</span>)}
                             </div>
                           </th>
-                          <th className="py-3.5 px-4 text-right cursor-pointer hover:text-slate-700 dark:hover:text-slate-200" onClick={() => handleSort('retail')}>
+                          <th className="py-3.5 px-4 text-right cursor-pointer hover:text-zinc-200" onClick={() => handleSort('retail')}>
                             <div className="flex items-center justify-end gap-1.5">
                               Preço Varejo
                               {sortConfig.key === 'retail' && (<span>{sortConfig.direction === 'asc' ? '▲' : '▼'}</span>)}
                             </div>
                           </th>
-                          <th className="py-3.5 px-4 text-right cursor-pointer hover:text-slate-700 dark:hover:text-slate-200" onClick={() => handleSort('wholesale')}>
+                          <th className="py-3.5 px-4 text-right cursor-pointer hover:text-zinc-200" onClick={() => handleSort('wholesale')}>
                             <div className="flex items-center justify-end gap-1.5">
                               Preço Atacado
                               {sortConfig.key === 'wholesale' && (<span>{sortConfig.direction === 'asc' ? '▲' : '▼'}</span>)}
@@ -1605,15 +1749,15 @@ export default function App() {
                           <th className="py-3.5 px-6 text-center">Ações</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
+                      <tbody className="divide-y divide-slate-100 dark:divide-zinc-800/70">
                         {sortedParts.map(part => {
                           const calc = calculateCosts(part);
                           return (
-                            <tr key={part.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors cursor-pointer" onClick={() => setViewPartModal({ ...part, calc })}>
+                            <tr key={part.id} className="hover:bg-slate-50/50 dark:hover:bg-zinc-800/40 transition-colors cursor-pointer" onClick={() => setViewPartModal({ ...part, calc })}>
                               <td className="py-4 px-6">
                                 <div className="flex items-center gap-3">
                                   <div 
-                                    className="relative w-11 h-11 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 flex items-center justify-center shrink-0"
+                                    className="relative w-11 h-11 rounded-xl bg-slate-100 dark:bg-[#18181b] border border-slate-200/80 dark:border-zinc-800 flex items-center justify-center shrink-0"
                                     onMouseEnter={(e) => {
                                       if (!part.imageUrl) return;
                                       const rect = e.currentTarget.getBoundingClientRect();
@@ -1624,23 +1768,23 @@ export default function App() {
                                     {part.imageUrl ? (
                                       <img src={part.imageUrl} alt={part.name} className="w-full h-full object-cover rounded-xl" />
                                     ) : (
-                                      <Icons.Box size={18} className="text-slate-400 dark:text-slate-500" />
+                                      <Icons.Box size={18} className="text-zinc-500" />
                                     )}
                                   </div>
                                   <div>
-                                    <span className="font-semibold text-slate-900 dark:text-slate-100 block">{part.name}</span>
+                                    <span className="font-semibold text-slate-900 dark:text-zinc-100 block">{part.name}</span>
                                     {part.fileName && (
-                                      <span className="text-xs text-slate-400 dark:text-slate-500 font-mono block">
+                                      <span className="text-xs text-zinc-500 font-mono block">
                                         📄 {part.fileName}
                                       </span>
                                     )}
                                   </div>
                                 </div>
                               </td>
-                              <td className="py-4 px-4 text-center text-slate-500 dark:text-slate-400 text-xs">{part.printTime} h</td>
-                              <td className="py-4 px-4 text-right font-medium text-slate-700 dark:text-slate-300">{formatCurrency(calc.unitCost)}</td>
-                              <td className="py-4 px-4 text-right font-bold text-emerald-600 dark:text-emerald-400">{formatCurrency(calc.retailPrice)}</td>
-                              <td className="py-4 px-4 text-right font-semibold text-amber-600 dark:text-amber-400">{formatCurrency(calc.wholesalePrice)}</td>
+                              <td className="py-4 px-4 text-center text-zinc-400 text-xs">{part.printTime} h</td>
+                              <td className="py-4 px-4 text-right font-medium text-slate-700 dark:text-zinc-300">{formatCurrency(calc.unitCost)}</td>
+                              <td className="py-4 px-4 text-right font-bold text-emerald-500">{formatCurrency(calc.retailPrice)}</td>
+                              <td className="py-4 px-4 text-right font-semibold text-orange-400">{formatCurrency(calc.wholesalePrice)}</td>
                               <td className="py-4 px-6 text-center" onClick={(e) => e.stopPropagation()}>
                                 <div className="flex items-center justify-center gap-2">
                                   <button 
@@ -1648,7 +1792,7 @@ export default function App() {
                                       setSelectedPartForQuote({ ...part, calc });
                                       setQuoteModalOpen(true);
                                     }}
-                                    className="p-1.5 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 rounded-lg transition-colors"
+                                    className="p-1.5 text-orange-500 hover:bg-orange-500/15 rounded-lg transition-colors"
                                   >
                                     <Icons.Quote size={16} />
                                   </button>
@@ -1658,13 +1802,13 @@ export default function App() {
                                       setNewPart(part);
                                       setActiveTab('dashboard');
                                     }}
-                                    className="p-1.5 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition-colors"
+                                    className="p-1.5 text-zinc-400 hover:text-zinc-200 transition-colors"
                                   >
                                     <Icons.Pencil size={16} />
                                   </button>
                                   <button 
                                     onClick={() => setDeleteModal({ isOpen: true, type: 'parts', id: part.id, title: part.name })}
-                                    className="p-1.5 text-slate-400 hover:text-red-500 transition-colors"
+                                    className="p-1.5 text-zinc-500 hover:text-red-500 transition-colors"
                                   >
                                     <Icons.Trash size={16} />
                                   </button>
@@ -1690,25 +1834,25 @@ export default function App() {
             return (
               <div className="space-y-6">
                 <div>
-                  <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50 flex items-center gap-2.5">
-                    <Icons.Store className="text-blue-600 dark:text-blue-400" size={26} />
+                  <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-zinc-50 flex items-center gap-2.5">
+                    <Icons.Store className="text-orange-500" size={26} />
                     Precificação Inteligente de Marketplaces
                   </h2>
-                  <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                  <p className="text-sm text-slate-500 dark:text-zinc-400 mt-1">
                     Calcule o preço exato de anúncio no Mercado Livre e Shopee com as regras vigentes para garantir seu lucro líquido.
                   </p>
                 </div>
 
-                <div className="bg-white dark:bg-slate-900/90 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm space-y-6">
+                <div className="bg-white dark:bg-[#121212] rounded-2xl border border-slate-200/80 dark:border-zinc-800 p-6 shadow-sm space-y-6">
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-end">
                     <div className="md:col-span-5">
-                      <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">
+                      <label className="block text-xs font-semibold text-slate-600 dark:text-zinc-400 uppercase tracking-wider mb-2">
                         Escolher Projeto do Catálogo (ou Simulação Manual)
                       </label>
                       <select
                         value={mpSelectedPartId}
                         onChange={(e) => setMpSelectedPartId(e.target.value)}
-                        className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-[#18181b] text-slate-900 dark:text-zinc-100 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-orange-500"
                       >
                         <option value="">-- Simulação Avulsa (Digitar Custo) --</option>
                         {parts.map(p => (
@@ -1720,7 +1864,7 @@ export default function App() {
                     </div>
 
                     <div className="md:col-span-3">
-                      <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">
+                      <label className="block text-xs font-semibold text-slate-600 dark:text-zinc-400 uppercase tracking-wider mb-2">
                         Custo de Produção (Un)
                       </label>
                       <input
@@ -1728,10 +1872,10 @@ export default function App() {
                         disabled={!!selectedPart}
                         value={selectedPart ? activeUnitCost.toFixed(2) : mpManualCost}
                         onChange={(e) => setMpManualCost(e.target.value)}
-                        className={`w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-bold ${
+                        className={`w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 text-sm font-bold ${
                           selectedPart 
-                            ? 'bg-slate-100 dark:bg-slate-800 text-slate-500 cursor-not-allowed' 
-                            : 'bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-blue-500'
+                            ? 'bg-slate-100 dark:bg-zinc-900 text-zinc-500 cursor-not-allowed' 
+                            : 'bg-slate-50/50 dark:bg-[#18181b] text-slate-900 dark:text-zinc-100 focus:ring-2 focus:ring-orange-500'
                         }`}
                       />
                     </div>
@@ -1739,12 +1883,12 @@ export default function App() {
                     <div className="md:col-span-4 space-y-2">
                       <div className="flex justify-between items-center">
                         <div className="flex items-center gap-2">
-                          <label className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Modo de Cálculo:</label>
+                          <label className="text-xs font-semibold text-slate-600 dark:text-zinc-400 uppercase tracking-wider">Modo de Cálculo:</label>
                         </div>
                         <select
                           value={mpPricingMode}
                           onChange={(e) => setMpPricingMode(e.target.value)}
-                          className="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-blue-600 dark:text-blue-400 focus:outline-none"
+                          className="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#18181b] text-xs font-bold text-orange-500 focus:outline-none"
                         >
                           <option value="margin">Margem Desejada (%)</option>
                           <option value="target_price">Preço Alvo (R$)</option>
@@ -1754,8 +1898,8 @@ export default function App() {
                       {mpPricingMode === 'margin' ? (
                         <div>
                           <div className="flex justify-between items-center mb-1">
-                            <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 uppercase">Margem Líquida</span>
-                            <span className="text-xs font-extrabold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-200">
+                            <span className="text-[11px] font-semibold text-emerald-500 uppercase">Margem Líquida</span>
+                            <span className="text-xs font-extrabold text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800">
                               {mpDesiredMargin}%
                             </span>
                           </div>
@@ -1766,32 +1910,32 @@ export default function App() {
                             step="1"
                             value={mpDesiredMargin}
                             onChange={(e) => setMpDesiredMargin(parseInt(e.target.value))}
-                            className="w-full accent-emerald-600 cursor-pointer"
+                            className="w-full accent-orange-500 cursor-pointer"
                           />
                         </div>
                       ) : (
                         <div>
                           <div className="flex justify-between items-center mb-1">
-                            <span className="text-[11px] font-semibold text-blue-600 dark:text-blue-400 uppercase">Preço Alvo Concorrente</span>
+                            <span className="text-[11px] font-semibold text-orange-400 uppercase">Preço Alvo Concorrente</span>
                           </div>
                           <input
                             type="text"
                             placeholder="Ex: 19.90"
                             value={mpTargetPrice}
                             onChange={(e) => setMpTargetPrice(e.target.value)}
-                            className="w-full px-3 py-1.5 rounded-xl border border-blue-500 bg-blue-50/20 dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-bold focus:outline-none"
+                            className="w-full px-3 py-1.5 rounded-xl border border-orange-500 bg-orange-500/10 dark:bg-[#18181b] text-slate-900 dark:text-white text-xs font-bold focus:outline-none"
                           />
                         </div>
                       )}
                     </div>
                   </div>
 
-                  <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+                  <div className="pt-4 border-t border-slate-100 dark:border-zinc-800 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
                     <div className="flex items-center gap-3">
                       <select
                         value={mlCategory}
                         onChange={(e) => setMlCategory(e.target.value)}
-                        className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300"
+                        className="px-3 py-2 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#18181b] text-xs font-semibold text-slate-700 dark:text-zinc-300"
                       >
                         <option value="MLB1367">Arte, Papelaria e Armarinho (Clássico 13% | Prem 18%)</option>
                         <option value="MLB1574">Casa, Móveis e Decoração (Clássico 13.5% | Prem 18.5%)</option>
@@ -1805,7 +1949,7 @@ export default function App() {
                         type="button"
                         disabled={mlSyncLoading}
                         onClick={() => syncMercadoLivreApi(activeUnitCost)}
-                        className="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded-xl text-xs flex items-center gap-2 shadow-sm transition-all disabled:opacity-50"
+                        className="px-4 py-2 bg-orange-500 hover:bg-orange-400 text-zinc-950 font-bold rounded-xl text-xs flex items-center gap-2 shadow-sm transition-all disabled:opacity-50"
                       >
                         <Icons.Sparkles size={14} />
                         {mlSyncLoading ? "Sincronizando..." : "Sincronizar Taxas Reais (API ML)"}
@@ -1813,7 +1957,7 @@ export default function App() {
                     </div>
 
                     {mlSyncStatus && (
-                      <div className="p-3 rounded-xl text-xs font-medium flex items-center justify-between bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                      <div className="p-3 rounded-xl text-xs font-medium flex items-center justify-between bg-emerald-950/40 text-emerald-300 border border-emerald-800">
                         <span>{mlSyncStatus.text}</span>
                         <button onClick={() => setMlSyncStatus(null)} className="ml-2 opacity-70 hover:opacity-100">
                           <Icons.Close size={14} />
@@ -1828,25 +1972,25 @@ export default function App() {
                     const isLoss = bestOption.realMargin < 0;
                     const isMedium = bestOption.realMargin >= 0 && bestOption.realMargin < 30;
                     const bannerBg = isLoss 
-                      ? 'bg-gradient-to-r from-red-600 to-rose-700' 
+                      ? 'bg-gradient-to-r from-red-600 to-rose-700 text-white' 
                       : isMedium 
-                        ? 'bg-gradient-to-r from-amber-600 to-yellow-600' 
-                        : 'bg-gradient-to-r from-blue-600 to-indigo-600';
+                        ? 'bg-gradient-to-r from-amber-500 to-yellow-500 text-zinc-950' 
+                        : 'bg-gradient-to-r from-orange-500 to-amber-500 text-zinc-950';
 
                     return (
-                      <div className={`p-5 rounded-2xl ${bannerBg} text-white shadow-lg flex items-center justify-between gap-4`}>
+                      <div className={`p-5 rounded-2xl ${bannerBg} shadow-lg flex items-center justify-between gap-4`}>
                         <div className="flex items-start gap-3.5">
-                          <div className="p-2.5 bg-white/15 rounded-xl backdrop-blur-sm shrink-0 mt-0.5">
+                          <div className="p-2.5 bg-black/15 rounded-xl backdrop-blur-sm shrink-0 mt-0.5">
                             <Icons.TrendingUp size={22} />
                           </div>
                           <div>
-                            <span className="text-[11px] font-bold uppercase tracking-wider text-white/90 block">
+                            <span className="text-[11px] font-extrabold uppercase tracking-wider opacity-85 block">
                               {isLoss ? "Atenção: Operação com Prejuízo" : "Melhor Configuração"}
                             </span>
-                            <h3 className="text-lg font-bold mt-0.5">
+                            <h3 className="text-lg font-extrabold mt-0.5">
                               Anuncie no {bestOption.channel} ({bestOption.offerType}) por {formatCurrency(bestOption.finalPrice)}
                             </h3>
-                            <p className="text-xs text-white/95 mt-1">
+                            <p className="text-xs font-medium opacity-90 mt-1">
                               {isLoss ? (
                                 <>Prejuízo de <strong>{formatCurrency(Math.abs(bestOption.netProfit))}</strong> por peça (-{Math.abs(bestOption.realMargin).toFixed(1)}%)!</>
                               ) : (
@@ -1869,24 +2013,24 @@ export default function App() {
                     const isMedium = sc.realMargin >= 0 && sc.realMargin < 30;
 
                     const cardBorder = isLoss
-                      ? 'border-red-500/80 ring-2 ring-red-500/20 bg-red-950/10'
+                      ? 'border-red-500/80 ring-2 ring-red-500/20 bg-red-950/15'
                       : isMedium
-                        ? 'border-amber-500/80 ring-2 ring-amber-500/20 bg-amber-950/10'
+                        ? 'border-amber-500/80 ring-2 ring-amber-500/20 bg-amber-950/15'
                         : isBest
-                          ? 'border-blue-500 ring-2 ring-blue-500/20 bg-white dark:bg-slate-900 shadow-xl'
-                          : 'bg-white dark:bg-slate-900/90 border-slate-200/80 dark:border-slate-800 shadow-sm';
+                          ? 'border-orange-500 ring-2 ring-orange-500/20 bg-white dark:bg-[#121212] shadow-xl'
+                          : 'bg-white dark:bg-[#121212] border-slate-200/80 dark:border-zinc-800 shadow-sm';
 
                     const badgeColor = isLoss 
                       ? 'bg-red-600 text-white' 
                       : isMedium 
-                        ? 'bg-amber-500 text-slate-950' 
-                        : 'bg-blue-600 text-white';
+                        ? 'bg-amber-500 text-zinc-950' 
+                        : 'bg-orange-500 text-zinc-950';
 
                     const profitTextColor = isLoss 
                       ? 'text-red-500 dark:text-red-400' 
                       : isMedium 
-                        ? 'text-amber-600 dark:text-amber-400' 
-                        : 'text-emerald-600 dark:text-emerald-400';
+                        ? 'text-amber-500 dark:text-amber-400' 
+                        : 'text-emerald-500 dark:text-emerald-400';
 
                     return (
                       <div
@@ -1902,15 +2046,15 @@ export default function App() {
                         <div>
                           <div className="flex items-center justify-between mb-4">
                             <div>
-                              <span className={`text-xs font-extrabold uppercase tracking-wider ${isML ? 'text-amber-500' : 'text-orange-500'}`}>
+                              <span className={`text-xs font-extrabold uppercase tracking-wider ${isML ? 'text-amber-400' : 'text-orange-500'}`}>
                                 {sc.channel}
                               </span>
-                              <h4 className="text-base font-bold text-slate-900 dark:text-slate-100">{sc.offerType}</h4>
+                              <h4 className="text-base font-bold text-slate-900 dark:text-zinc-100">{sc.offerType}</h4>
                             </div>
                           </div>
 
-                          <div className={`p-4 rounded-xl border mb-5 ${isLoss ? 'bg-red-50/50 dark:bg-red-950/30 border-red-200 dark:border-red-900' : isMedium ? 'bg-amber-50/50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-900' : 'bg-slate-50 dark:bg-slate-800/60 border-slate-100 dark:border-slate-800'}`}>
-                            <span className="text-[11px] font-semibold text-slate-400 uppercase block">Preço Final do Anúncio</span>
+                          <div className={`p-4 rounded-xl border mb-5 ${isLoss ? 'bg-red-950/30 border-red-900' : isMedium ? 'bg-amber-950/30 border-amber-900' : 'bg-slate-50 dark:bg-[#18181b] border-slate-100 dark:border-zinc-800'}`}>
+                            <span className="text-[11px] font-semibold text-zinc-400 uppercase block">Preço Final do Anúncio</span>
                             <div className="text-3xl font-extrabold text-slate-900 dark:text-white mt-1 tracking-tight">
                               {formatCurrency(sc.finalPrice)}
                             </div>
@@ -1919,23 +2063,23 @@ export default function App() {
                             </span>
                           </div>
 
-                          <div className="space-y-2.5 text-xs border-t border-slate-100 dark:border-slate-800 pt-4">
-                            <div className="flex justify-between text-slate-500 dark:text-slate-400">
+                          <div className="space-y-2.5 text-xs border-t border-slate-100 dark:border-zinc-800 pt-4">
+                            <div className="flex justify-between text-zinc-400">
                               <span>Custo de Produção:</span>
-                              <span className="font-semibold text-slate-700 dark:text-slate-300">{formatCurrency(activeUnitCost)}</span>
+                              <span className="font-semibold text-zinc-200">{formatCurrency(activeUnitCost)}</span>
                             </div>
-                            <div className="flex justify-between text-slate-500 dark:text-slate-400">
+                            <div className="flex justify-between text-zinc-400">
                               <span>Comissão ({sc.commissionPct}%):</span>
                               <span className="font-semibold text-red-500">- {formatCurrency(sc.commissionValue)}</span>
                             </div>
                             {sc.fixedFee > 0 && (
-                              <div className="flex justify-between text-slate-500 dark:text-slate-400">
+                              <div className="flex justify-between text-zinc-400">
                                 <span>Tarifa Fixa:</span>
                                 <span className="font-semibold text-red-500">- {formatCurrency(sc.fixedFee)}</span>
                               </div>
                             )}
                             {sc.shippingCost > 0 && (
-                              <div className="flex justify-between text-slate-500 dark:text-slate-400">
+                              <div className="flex justify-between text-zinc-400">
                                 <span>Frete Grátis:</span>
                                 <span className="font-semibold text-red-500">- {formatCurrency(sc.shippingCost)}</span>
                               </div>
@@ -1943,12 +2087,12 @@ export default function App() {
                           </div>
                         </div>
 
-                        <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
-                          <p className="text-[11px] text-slate-400 leading-relaxed">
+                        <div className="mt-5 pt-4 border-t border-slate-100 dark:border-zinc-800 space-y-3">
+                          <p className="text-[11px] text-zinc-400 leading-relaxed">
                             ℹ️ {sc.ruleNote}
                           </p>
                           {sc.trapAlert && (
-                            <div className="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 text-[11px] text-amber-800 dark:text-amber-300 font-medium flex items-start gap-2">
+                            <div className="p-2.5 rounded-xl bg-amber-950/40 border border-amber-800 text-[11px] text-amber-300 font-medium flex items-start gap-2">
                               <Icons.AlertCircle size={15} className="shrink-0 mt-0.5 text-amber-500" />
                               <span>{sc.trapAlert}</span>
                             </div>
@@ -1961,7 +2105,7 @@ export default function App() {
                               setCopiedAdId(sc.id);
                               setTimeout(() => setCopiedAdId(null), 2000);
                             }}
-                            className="w-full py-2 px-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-colors flex items-center justify-center gap-1.5"
+                            className="w-full py-2 px-3 rounded-xl border border-slate-200 dark:border-zinc-800 hover:bg-slate-50 dark:hover:bg-zinc-800 text-xs font-semibold text-slate-700 dark:text-zinc-200 transition-colors flex items-center justify-center gap-1.5"
                           >
                             {copiedAdId === sc.id ? (
                               <>
@@ -1986,11 +2130,11 @@ export default function App() {
           {activeTab === 'printers' && (
             <div className="space-y-6">
               <div>
-                <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50">Gestão de Máquinas</h2>
-                <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Cadastre o parque de impressoras 3D e consumos.</p>
+                <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-zinc-50">Gestão de Máquinas</h2>
+                <p className="text-sm text-slate-500 dark:text-zinc-400 mt-1">Cadastre o parque de impressoras 3D e consumos.</p>
               </div>
 
-              <div className="bg-white dark:bg-slate-900/90 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm">
+              <div className="bg-white dark:bg-[#121212] rounded-2xl border border-slate-200/80 dark:border-zinc-800 p-6 shadow-sm">
                 <form 
                   onSubmit={(e) => {
                     e.preventDefault();
@@ -1999,30 +2143,30 @@ export default function App() {
                     setEditingPrinterId(null);
                     setNewPrinter({ name: "", powerKw: "0.3" });
                   }}
-                  className="flex gap-4 items-end"
+                  className="flex flex-col sm:flex-row gap-4 items-end"
                 >
-                  <div className="flex-1">
-                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">Modelo da Impressora</label>
+                  <div className="flex-1 w-full">
+                    <label className="block text-xs font-semibold text-slate-600 dark:text-zinc-400 uppercase tracking-wider mb-2">Modelo da Impressora</label>
                     <input 
                       type="text" 
                       required
                       placeholder="Ex: Bambu Lab X1-Carbon"
                       value={newPrinter.name} 
                       onChange={e => setNewPrinter(p => ({ ...p, name: e.target.value }))}
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 text-sm font-medium"
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-[#18181b] text-slate-900 dark:text-zinc-100 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-orange-500"
                     />
                   </div>
-                  <div className="w-48">
-                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">Consumo (kW/h)</label>
+                  <div className="w-full sm:w-48">
+                    <label className="block text-xs font-semibold text-slate-600 dark:text-zinc-400 uppercase tracking-wider mb-2">Consumo (kW/h)</label>
                     <input 
                       type="text" 
                       placeholder="0.30"
                       value={newPrinter.powerKw} 
                       onChange={e => setNewPrinter(p => ({ ...p, powerKw: e.target.value }))}
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 text-sm font-medium"
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-[#18181b] text-slate-900 dark:text-zinc-100 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-orange-500"
                     />
                   </div>
-                  <button type="submit" className="px-6 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-sm font-semibold shadow-md">
+                  <button type="submit" className="w-full sm:w-auto px-6 py-2.5 bg-orange-500 hover:bg-orange-400 text-zinc-950 rounded-xl text-sm font-bold shadow-md">
                     {editingPrinterId ? "Salvar" : "Adicionar"}
                   </button>
                 </form>
@@ -2030,16 +2174,16 @@ export default function App() {
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {printers.map(p => (
-                  <div key={p.id} className="p-5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 shadow-sm flex justify-between items-center">
+                  <div key={p.id} className="p-5 rounded-2xl bg-white dark:bg-[#121212] border border-slate-200/80 dark:border-zinc-800 shadow-sm flex justify-between items-center">
                     <div>
-                      <h4 className="font-bold text-slate-900 dark:text-slate-100 text-base">{p.name}</h4>
-                      <span className="text-xs text-slate-500 mt-0.5 block">Consumo: {p.powerKw} kW/h</span>
+                      <h4 className="font-bold text-slate-900 dark:text-zinc-100 text-base">{p.name}</h4>
+                      <span className="text-xs text-zinc-500 mt-0.5 block">Consumo: {p.powerKw} kW/h</span>
                     </div>
                     <div className="flex gap-1">
-                      <button onClick={() => { setEditingPrinterId(p.id); setNewPrinter(p); }} className="p-2 text-slate-400 hover:text-slate-700">
+                      <button onClick={() => { setEditingPrinterId(p.id); setNewPrinter(p); }} className="p-2 text-zinc-400 hover:text-zinc-200">
                         <Icons.Pencil size={16} />
                       </button>
-                      <button onClick={() => setDeleteModal({ isOpen: true, type: 'printers', id: p.id, title: p.name })} className="p-2 text-slate-400 hover:text-red-500">
+                      <button onClick={() => setDeleteModal({ isOpen: true, type: 'printers', id: p.id, title: p.name })} className="p-2 text-zinc-500 hover:text-red-500">
                         <Icons.Trash size={16} />
                       </button>
                     </div>
@@ -2053,11 +2197,11 @@ export default function App() {
           {activeTab === 'filaments' && (
             <div className="space-y-6">
               <div>
-                <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50">Estoque de Filamentos</h2>
-                <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Gerencie rolos e preços por quilo.</p>
+                <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-zinc-50">Estoque de Filamentos</h2>
+                <p className="text-sm text-slate-500 dark:text-zinc-400 mt-1">Gerencie rolos e preços por quilo.</p>
               </div>
 
-              <div className="bg-white dark:bg-slate-900/90 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm">
+              <div className="bg-white dark:bg-[#121212] rounded-2xl border border-slate-200/80 dark:border-zinc-800 p-6 shadow-sm">
                 <form 
                   onSubmit={(e) => {
                     e.preventDefault();
@@ -2069,48 +2213,48 @@ export default function App() {
                   className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end"
                 >
                   <div>
-                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">Cor / Nome</label>
+                    <label className="block text-xs font-semibold text-slate-600 dark:text-zinc-400 uppercase tracking-wider mb-2">Cor / Nome</label>
                     <input 
                       type="text" 
                       required
                       placeholder="Ex: Preto Silk"
                       value={newFilament.name} 
                       onChange={e => setNewFilament(f => ({ ...f, name: e.target.value }))}
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 text-sm font-medium"
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-[#18181b] text-slate-900 dark:text-zinc-100 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-orange-500"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">Marca</label>
+                    <label className="block text-xs font-semibold text-slate-600 dark:text-zinc-400 uppercase tracking-wider mb-2">Marca</label>
                     <input 
                       type="text" 
                       placeholder="Ex: Voolt3D"
                       value={newFilament.brand} 
                       onChange={e => setNewFilament(f => ({ ...f, brand: e.target.value }))}
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 text-sm font-medium"
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-[#18181b] text-slate-900 dark:text-zinc-100 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-orange-500"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">Tipo</label>
+                    <label className="block text-xs font-semibold text-slate-600 dark:text-zinc-400 uppercase tracking-wider mb-2">Tipo</label>
                     <input 
                       type="text" 
                       placeholder="PLA, PETG"
                       value={newFilament.type} 
                       onChange={e => setNewFilament(f => ({ ...f, type: e.target.value }))}
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 text-sm font-medium"
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-[#18181b] text-slate-900 dark:text-zinc-100 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-orange-500"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">Preço / Kg (R$)</label>
+                    <label className="block text-xs font-semibold text-slate-600 dark:text-zinc-400 uppercase tracking-wider mb-2">Preço / Kg (R$)</label>
                     <input 
                       type="text" 
                       placeholder="110.00"
                       value={newFilament.priceKg} 
                       onChange={e => setNewFilament(f => ({ ...f, priceKg: e.target.value }))}
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 text-sm font-medium"
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-[#18181b] text-slate-900 dark:text-zinc-100 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-orange-500"
                     />
                   </div>
                   <div className="md:col-span-4 flex justify-end">
-                    <button type="submit" className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-sm font-semibold shadow-md">
+                    <button type="submit" className="px-6 py-2.5 bg-orange-500 hover:bg-orange-400 text-zinc-950 rounded-xl text-sm font-bold shadow-md">
                       {editingFilamentId ? "Salvar" : "Cadastrar Filamento"}
                     </button>
                   </div>
@@ -2119,19 +2263,19 @@ export default function App() {
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {filaments.map(f => (
-                  <div key={f.id} className="p-5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 shadow-sm flex justify-between items-center">
+                  <div key={f.id} className="p-5 rounded-2xl bg-white dark:bg-[#121212] border border-slate-200/80 dark:border-zinc-800 shadow-sm flex justify-between items-center">
                     <div>
                       <div className="flex items-center gap-2">
-                        <h4 className="font-bold text-slate-900 dark:text-slate-100 text-base">{f.name}</h4>
-                        <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-indigo-50 text-indigo-600 dark:text-indigo-400">{f.type || 'PLA'}</span>
+                        <h4 className="font-bold text-slate-900 dark:text-zinc-100 text-base">{f.name}</h4>
+                        <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-orange-500/15 text-orange-400">{f.type || 'PLA'}</span>
                       </div>
-                      <span className="text-xs text-slate-500 mt-1 block">{f.brand} • R$ {f.priceKg}/Kg</span>
+                      <span className="text-xs text-zinc-500 mt-1 block">{f.brand} • R$ {f.priceKg}/Kg</span>
                     </div>
                     <div className="flex gap-1">
-                      <button onClick={() => { setEditingFilamentId(f.id); setNewFilament(f); }} className="p-2 text-slate-400 hover:text-slate-700">
+                      <button onClick={() => { setEditingFilamentId(f.id); setNewFilament(f); }} className="p-2 text-zinc-400 hover:text-zinc-200">
                         <Icons.Pencil size={16} />
                       </button>
-                      <button onClick={() => setDeleteModal({ isOpen: true, type: 'filaments', id: f.id, title: f.name })} className="p-2 text-slate-400 hover:text-red-500">
+                      <button onClick={() => setDeleteModal({ isOpen: true, type: 'filaments', id: f.id, title: f.name })} className="p-2 text-zinc-500 hover:text-red-500">
                         <Icons.Trash size={16} />
                       </button>
                     </div>
@@ -2145,11 +2289,11 @@ export default function App() {
           {activeTab === 'components' && (
             <div className="space-y-6">
               <div>
-                <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50">Almoxarifado & Insumos</h2>
-                <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Parafusos, rolamentos e embalagens.</p>
+                <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-zinc-50">Almoxarifado & Insumos</h2>
+                <p className="text-sm text-slate-500 dark:text-zinc-400 mt-1">Parafusos, rolamentos e embalagens.</p>
               </div>
 
-              <div className="bg-white dark:bg-slate-900/90 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm">
+              <div className="bg-white dark:bg-[#121212] rounded-2xl border border-slate-200/80 dark:border-zinc-800 p-6 shadow-sm">
                 <form 
                   onSubmit={(e) => {
                     e.preventDefault();
@@ -2158,30 +2302,30 @@ export default function App() {
                     setEditingComponentId(null);
                     setNewComponent({ name: "", unitPrice: "1.00" });
                   }}
-                  className="flex gap-4 items-end"
+                  className="flex flex-col sm:flex-row gap-4 items-end"
                 >
-                  <div className="flex-1">
-                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">Nome do Item</label>
+                  <div className="flex-1 w-full">
+                    <label className="block text-xs font-semibold text-slate-600 dark:text-zinc-400 uppercase tracking-wider mb-2">Nome do Item</label>
                     <input 
                       type="text" 
                       required
                       placeholder="Ex: Parafuso M3x10mm"
                       value={newComponent.name} 
                       onChange={e => setNewComponent(c => ({ ...c, name: e.target.value }))}
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 text-sm font-medium"
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-[#18181b] text-slate-900 dark:text-zinc-100 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-orange-500"
                     />
                   </div>
-                  <div className="w-48">
-                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">Preço Unitário (R$)</label>
+                  <div className="w-full sm:w-48">
+                    <label className="block text-xs font-semibold text-slate-600 dark:text-zinc-400 uppercase tracking-wider mb-2">Preço Unitário (R$)</label>
                     <input 
                       type="text" 
                       placeholder="0.50"
                       value={newComponent.unitPrice} 
                       onChange={e => setNewComponent(c => ({ ...c, unitPrice: e.target.value }))}
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 text-sm font-medium"
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-[#18181b] text-slate-900 dark:text-zinc-100 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-orange-500"
                     />
                   </div>
-                  <button type="submit" className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-sm font-semibold shadow-md">
+                  <button type="submit" className="w-full sm:w-auto px-6 py-2.5 bg-orange-500 hover:bg-orange-400 text-zinc-950 rounded-xl text-sm font-bold shadow-md">
                     {editingComponentId ? "Salvar" : "Adicionar"}
                   </button>
                 </form>
@@ -2189,16 +2333,16 @@ export default function App() {
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {components.map(c => (
-                  <div key={c.id} className="p-5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 shadow-sm flex justify-between items-center">
+                  <div key={c.id} className="p-5 rounded-2xl bg-white dark:bg-[#121212] border border-slate-200/80 dark:border-zinc-800 shadow-sm flex justify-between items-center">
                     <div>
-                      <h4 className="font-bold text-slate-900 dark:text-slate-100 text-base">{c.name}</h4>
-                      <span className="text-xs text-slate-500 mt-0.5 block">{formatCurrency(parseNum(c.unitPrice))} / un</span>
+                      <h4 className="font-bold text-slate-900 dark:text-zinc-100 text-base">{c.name}</h4>
+                      <span className="text-xs text-zinc-500 mt-0.5 block">{formatCurrency(parseNum(c.unitPrice))} / un</span>
                     </div>
                     <div className="flex gap-1">
-                      <button onClick={() => { setEditingComponentId(c.id); setNewComponent(c); }} className="p-2 text-slate-400 hover:text-slate-700">
+                      <button onClick={() => { setEditingComponentId(c.id); setNewComponent(c); }} className="p-2 text-zinc-400 hover:text-zinc-200">
                         <Icons.Pencil size={16} />
                       </button>
-                      <button onClick={() => setDeleteModal({ isOpen: true, type: 'components', id: c.id, title: c.name })} className="p-2 text-slate-400 hover:text-red-500">
+                      <button onClick={() => setDeleteModal({ isOpen: true, type: 'components', id: c.id, title: c.name })} className="p-2 text-zinc-500 hover:text-red-500">
                         <Icons.Trash size={16} />
                       </button>
                     </div>
@@ -2212,62 +2356,99 @@ export default function App() {
           {activeTab === 'settings' && (
             <div className="space-y-6 max-w-4xl">
               <div>
-                <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50">Configurações Globais</h2>
-                <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Parâmetros base utilizados no cálculo.</p>
+                <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-zinc-50">Configurações Globais</h2>
+                <p className="text-sm text-slate-500 dark:text-zinc-400 mt-1">Parâmetros base utilizados no cálculo e padrões de marketplace.</p>
               </div>
 
-              <div className="bg-white dark:bg-slate-900/90 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-8 shadow-sm space-y-6">
+              <div className="bg-white dark:bg-[#121212] rounded-2xl border border-slate-200/80 dark:border-zinc-800 p-8 shadow-sm space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">Custo Energia (R$ / kWh)</label>
+                    <label className="block text-xs font-semibold text-slate-600 dark:text-zinc-400 uppercase tracking-wider mb-2">Custo Energia (R$ / kWh)</label>
                     <input 
                       type="text" 
                       value={settings.energyKwhPrice} 
                       onChange={e => updateGlobalSettings({ energyKwhPrice: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 text-sm font-medium"
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-[#18181b] text-slate-900 dark:text-zinc-100 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-orange-500"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">Depreciação Máquina (R$ / hora)</label>
+                    <label className="block text-xs font-semibold text-slate-600 dark:text-zinc-400 uppercase tracking-wider mb-2">Depreciação Máquina (R$ / hora)</label>
                     <input 
                       type="text" 
                       value={settings.machineHourlyRate} 
                       onChange={e => updateGlobalSettings({ machineHourlyRate: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 text-sm font-medium"
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-[#18181b] text-slate-900 dark:text-zinc-100 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-orange-500"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">Sua Mão de Obra (R$ / hora)</label>
+                    <label className="block text-xs font-semibold text-slate-600 dark:text-zinc-400 uppercase tracking-wider mb-2">Sua Mão de Obra (R$ / hora)</label>
                     <input 
                       type="text" 
                       value={settings.myHourlyRate} 
                       onChange={e => updateGlobalSettings({ myHourlyRate: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 text-sm font-medium"
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-[#18181b] text-slate-900 dark:text-zinc-100 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-orange-500"
                     />
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-slate-100 dark:border-slate-800">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-slate-100 dark:border-zinc-800">
                   <div>
-                    <label className="block text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider mb-2">Margem Padrão de Varejo (%)</label>
+                    <label className="block text-xs font-semibold text-emerald-500 uppercase tracking-wider mb-2">Margem Padrão de Varejo (%)</label>
                     <input 
                       type="number" 
                       value={settings.retailMargin} 
                       onChange={e => updateGlobalSettings({ retailMargin: parseInt(e.target.value) || 0 })}
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 text-sm font-medium"
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-[#18181b] text-slate-900 dark:text-zinc-100 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-orange-500"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-amber-600 dark:text-amber-400 uppercase tracking-wider mb-2">Margem Padrão de Atacado (%)</label>
+                    <label className="block text-xs font-semibold text-orange-400 uppercase tracking-wider mb-2">Margem Padrão de Atacado (%)</label>
                     <input 
                       type="number" 
                       value={settings.wholesaleMargin} 
                       onChange={e => updateGlobalSettings({ wholesaleMargin: parseInt(e.target.value) || 0 })}
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-slate-100 text-sm font-medium"
+                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-[#18181b] text-slate-900 dark:text-zinc-100 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-orange-500"
                     />
+                  </div>
+                </div>
+
+                <div className="pt-4 border-t border-slate-100 dark:border-zinc-800 space-y-4">
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-zinc-100">Padrão da Página Marketplaces</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-600 dark:text-zinc-400 uppercase tracking-wider mb-2">Modo Padrão</label>
+                      <select
+                        value={settings.defaultPricingMode || "margin"}
+                        onChange={e => updateGlobalSettings({ defaultPricingMode: e.target.value })}
+                        className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-[#18181b] text-slate-900 dark:text-zinc-100 text-sm font-medium"
+                      >
+                        <option value="margin">Margem Desejada (%)</option>
+                        <option value="target_price">Preço Alvo (R$)</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-600 dark:text-zinc-400 uppercase tracking-wider mb-2">Margem Líquada Padrão (%)</label>
+                      <input 
+                        type="number" 
+                        value={settings.mpTargetMargin || 45} 
+                        onChange={e => updateGlobalSettings({ mpTargetMargin: parseInt(e.target.value) || 45 })}
+                        className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-[#18181b] text-slate-900 dark:text-zinc-100 text-sm font-medium"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-600 dark:text-zinc-400 uppercase tracking-wider mb-2">Preço Alvo Padrão (R$)</label>
+                      <input 
+                        type="text" 
+                        value={settings.defaultTargetPrice || "29.90"} 
+                        onChange={e => updateGlobalSettings({ defaultTargetPrice: e.target.value })}
+                        className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-[#18181b] text-slate-900 dark:text-zinc-100 text-sm font-medium"
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
@@ -2279,24 +2460,24 @@ export default function App() {
 
       {/* MODAL ORÇAMENTO */}
       {quoteModalOpen && selectedPartForQuote && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 max-w-lg w-full p-6 shadow-2xl space-y-6">
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
-              <h3 className="font-bold text-lg text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                <Icons.Quote className="text-blue-600 dark:text-blue-400" /> Orçamento Pronto
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-[#121212] rounded-3xl border border-slate-200 dark:border-zinc-800 max-w-lg w-full p-6 shadow-2xl space-y-6">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-4">
+              <h3 className="font-bold text-lg text-slate-900 dark:text-zinc-100 flex items-center gap-2">
+                <Icons.Quote className="text-orange-500" /> Orçamento Pronto
               </h3>
-              <button onClick={() => setQuoteModalOpen(false)} className="text-slate-400 hover:text-slate-600">
+              <button onClick={() => setQuoteModalOpen(false)} className="text-zinc-400 hover:text-zinc-200">
                 <Icons.Close size={20} />
               </button>
             </div>
 
-            <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 font-mono text-xs text-slate-700 dark:text-slate-300 space-y-2 leading-relaxed">
-              <p className="font-bold text-slate-900 dark:text-slate-100">📋 Orçamento - {selectedPartForQuote.name}</p>
+            <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#18181b] font-mono text-xs text-slate-700 dark:text-zinc-300 space-y-2 leading-relaxed">
+              <p className="font-bold text-slate-900 dark:text-zinc-100">📋 Orçamento - {selectedPartForQuote.name}</p>
               <p>• Qtd Produzida: {selectedPartForQuote.quantityProduced} un</p>
               <p>• Tempo de Produção: {selectedPartForQuote.printTime} h</p>
-              <div className="border-t border-slate-200 dark:border-slate-700 my-2"></div>
-              <p className="text-emerald-600 dark:text-emerald-400 font-bold">• Valor Varejo (Un): {formatCurrency(selectedPartForQuote.calc.retailPrice)}</p>
-              <p className="text-amber-600 dark:text-amber-400 font-bold">• Valor Atacado (Un): {formatCurrency(selectedPartForQuote.calc.wholesalePrice)}</p>
+              <div className="border-t border-slate-200 dark:border-zinc-800 my-2"></div>
+              <p className="text-emerald-500 font-bold">• Valor Varejo (Un): {formatCurrency(selectedPartForQuote.calc.retailPrice)}</p>
+              <p className="text-orange-400 font-bold">• Valor Atacado (Un): {formatCurrency(selectedPartForQuote.calc.wholesalePrice)}</p>
             </div>
 
             <button
@@ -2305,7 +2486,7 @@ export default function App() {
                 navigator.clipboard.writeText(text);
                 setQuoteModalOpen(false);
               }}
-              className="w-full py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-semibold text-sm shadow-md transition-all flex items-center justify-center gap-2"
+              className="w-full py-3 bg-orange-500 hover:bg-orange-400 text-zinc-950 rounded-xl font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2"
             >
               <Icons.Copy size={16} /> Copiar Texto para WhatsApp
             </button>
@@ -2315,24 +2496,24 @@ export default function App() {
 
       {/* MODAL DE DETALHES DO PROJETO */}
       {viewPartModal && (
-        <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl relative">
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-[#121212] rounded-3xl border border-slate-200 dark:border-zinc-800 max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl relative">
             
-            <div className="relative w-full h-56 bg-slate-900 overflow-hidden">
+            <div className="relative w-full h-56 bg-[#18181b] overflow-hidden">
               {viewPartModal.imageUrl ? (
                 <>
                   <img src={viewPartModal.imageUrl} alt={viewPartModal.name} className="w-full h-full object-cover opacity-80" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-white dark:from-slate-900 via-slate-900/30 to-transparent"></div>
+                  <div className="absolute inset-0 bg-gradient-to-t from-white dark:from-[#121212] via-black/30 to-transparent"></div>
                 </>
               ) : (
-                <div className="w-full h-full bg-gradient-to-r from-blue-900/40 to-indigo-900/40 flex items-center justify-center">
-                  <Icons.Box size={48} className="text-slate-400 opacity-50" />
+                <div className="w-full h-full bg-gradient-to-r from-orange-950/40 to-zinc-900 flex items-center justify-center">
+                  <Icons.Box size={48} className="text-zinc-500 opacity-50" />
                 </div>
               )}
 
               <button 
                 onClick={() => setViewPartModal(null)} 
-                className="absolute top-4 right-4 p-2 bg-slate-900/60 hover:bg-slate-900 text-white rounded-full backdrop-blur-md transition-colors"
+                className="absolute top-4 right-4 p-2 bg-black/60 hover:bg-black text-white rounded-full backdrop-blur-md transition-colors"
               >
                 <Icons.Close size={18} />
               </button>
@@ -2340,19 +2521,19 @@ export default function App() {
 
             <div className="p-8 -mt-12 relative space-y-6">
               <div>
-                <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-50">{viewPartModal.name}</h2>
+                <h2 className="text-2xl font-bold text-slate-900 dark:text-zinc-50">{viewPartModal.name}</h2>
                 <div className="flex items-center gap-3 mt-1">
                   {viewPartModal.fileName && (
-                    <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">Arquivo: {viewPartModal.fileName}</p>
+                    <p className="text-xs text-zinc-400 font-mono">Arquivo: {viewPartModal.fileName}</p>
                   )}
                   {viewPartModal.modelUrl && (
                     <>
-                      {viewPartModal.fileName && <span className="text-slate-300 dark:text-slate-700">•</span>}
+                      {viewPartModal.fileName && <span className="text-zinc-700">•</span>}
                       <a 
                         href={viewPartModal.modelUrl} 
                         target="_blank" 
                         rel="noopener noreferrer" 
-                        className="text-xs font-bold text-blue-600 dark:text-blue-400 underline hover:text-blue-500 transition-colors inline-flex items-center gap-1"
+                        className="text-xs font-bold text-orange-500 underline hover:text-orange-400 transition-colors inline-flex items-center gap-1"
                       >
                         LINK ↗
                       </a>
@@ -2362,53 +2543,53 @@ export default function App() {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
-                  <span className="text-xs font-semibold text-slate-500 uppercase">Custo Unitário</span>
-                  <div className="text-xl font-bold text-slate-900 dark:text-slate-100 mt-1">{formatCurrency(viewPartModal.calc.unitCost)}</div>
+                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#18181b] border border-slate-200 dark:border-zinc-800">
+                  <span className="text-xs font-semibold text-zinc-500 uppercase">Custo Unitário</span>
+                  <div className="text-xl font-bold text-slate-900 dark:text-zinc-100 mt-1">{formatCurrency(viewPartModal.calc.unitCost)}</div>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200">
-                  <span className="text-xs font-semibold text-emerald-600 uppercase">Varejo Unitário</span>
-                  <div className="text-xl font-bold text-emerald-700 dark:text-emerald-300 mt-1">{formatCurrency(viewPartModal.calc.retailPrice)}</div>
+                <div className="p-4 rounded-2xl bg-emerald-950/30 border border-emerald-800/60">
+                  <span className="text-xs font-semibold text-emerald-500 uppercase">Varejo Unitário</span>
+                  <div className="text-xl font-bold text-emerald-400 mt-1">{formatCurrency(viewPartModal.calc.retailPrice)}</div>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200">
-                  <span className="text-xs font-semibold text-amber-600 uppercase">Atacado Unitário</span>
-                  <div className="text-xl font-bold text-amber-700 dark:text-amber-300 mt-1">{formatCurrency(viewPartModal.calc.wholesalePrice)}</div>
+                <div className="p-4 rounded-2xl bg-orange-950/30 border border-orange-800/60">
+                  <span className="text-xs font-semibold text-orange-400 uppercase">Atacado Unitário</span>
+                  <div className="text-xl font-bold text-orange-400 mt-1">{formatCurrency(viewPartModal.calc.wholesalePrice)}</div>
                 </div>
               </div>
 
               <div className="space-y-3">
-                <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">Detalhamento de Custos (Por Unidade)</h4>
+                <h4 className="text-xs font-bold text-zinc-400 uppercase tracking-wider">Detalhamento de Custos (Por Unidade)</h4>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                  <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800">
-                    <span className="text-[10px] uppercase font-semibold text-slate-400 block">Custo Filamentos</span>
-                    <span className="text-sm font-bold text-slate-800 dark:text-slate-200">{formatCurrency(viewPartModal.calc.filamentsTotalCost)}</span>
+                  <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#18181b] border border-slate-200 dark:border-zinc-800">
+                    <span className="text-[10px] uppercase font-semibold text-zinc-400 block">Custo Filamentos</span>
+                    <span className="text-sm font-bold text-slate-800 dark:text-zinc-200">{formatCurrency(viewPartModal.calc.filamentsTotalCost)}</span>
                   </div>
 
-                  <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800">
-                    <span className="text-[10px] uppercase font-semibold text-slate-400 block">Tempo Impressão (Energia)</span>
-                    <span className="text-sm font-bold text-slate-800 dark:text-slate-200">{formatCurrency(viewPartModal.calc.energyCost)}</span>
+                  <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#18181b] border border-slate-200 dark:border-zinc-800">
+                    <span className="text-[10px] uppercase font-semibold text-zinc-400 block">Tempo Impressão (Energia)</span>
+                    <span className="text-sm font-bold text-slate-800 dark:text-zinc-200">{formatCurrency(viewPartModal.calc.energyCost)}</span>
                   </div>
 
-                  <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800">
-                    <span className="text-[10px] uppercase font-semibold text-slate-400 block">Depreciação Máquina</span>
-                    <span className="text-sm font-bold text-slate-800 dark:text-slate-200">{formatCurrency(viewPartModal.calc.machineDepreciation)}</span>
+                  <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#18181b] border border-slate-200 dark:border-zinc-800">
+                    <span className="text-[10px] uppercase font-semibold text-zinc-400 block">Depreciação Máquina</span>
+                    <span className="text-sm font-bold text-slate-800 dark:text-zinc-200">{formatCurrency(viewPartModal.calc.machineDepreciation)}</span>
                   </div>
 
-                  <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800">
-                    <span className="text-[10px] uppercase font-semibold text-slate-400 block">Mão de Obra</span>
-                    <span className="text-sm font-bold text-slate-800 dark:text-slate-200">{formatCurrency(viewPartModal.calc.laborCost)}</span>
+                  <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#18181b] border border-slate-200 dark:border-zinc-800">
+                    <span className="text-[10px] uppercase font-semibold text-zinc-400 block">Mão de Obra</span>
+                    <span className="text-sm font-bold text-slate-800 dark:text-zinc-200">{formatCurrency(viewPartModal.calc.laborCost)}</span>
                   </div>
 
-                  <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800">
-                    <span className="text-[10px] uppercase font-semibold text-slate-400 block">Insumos & Fixo (R$)</span>
-                    <span className="text-sm font-bold text-slate-800 dark:text-slate-200">{formatCurrency(viewPartModal.calc.componentsTotalCost + viewPartModal.calc.manualAdditional)}</span>
+                  <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#18181b] border border-slate-200 dark:border-zinc-800">
+                    <span className="text-[10px] uppercase font-semibold text-zinc-400 block">Insumos & Fixo (R$)</span>
+                    <span className="text-sm font-bold text-slate-800 dark:text-zinc-200">{formatCurrency(viewPartModal.calc.componentsTotalCost + viewPartModal.calc.manualAdditional)}</span>
                   </div>
 
-                  <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800">
-                    <span className="text-[10px] uppercase font-semibold text-slate-400 block">Custo Fixo (%)</span>
-                    <span className="text-sm font-bold text-slate-800 dark:text-slate-200">{formatCurrency(viewPartModal.calc.percentCostValue)}</span>
+                  <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#18181b] border border-slate-200 dark:border-zinc-800">
+                    <span className="text-[10px] uppercase font-semibold text-zinc-400 block">Custo Fixo (%)</span>
+                    <span className="text-sm font-bold text-slate-800 dark:text-zinc-200">{formatCurrency(viewPartModal.calc.percentCostValue)}</span>
                   </div>
                 </div>
               </div>
@@ -2420,14 +2601,14 @@ export default function App() {
                     setViewPartModal(null);
                     setActiveTab('marketplaces');
                   }}
-                  className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-semibold text-sm flex items-center gap-2 shadow-md"
+                  className="px-5 py-2.5 bg-orange-500 hover:bg-orange-400 text-zinc-950 rounded-xl font-bold text-sm flex items-center gap-2 shadow-md"
                 >
                   <Icons.Store size={16} /> Simular no ML & Shopee
                 </button>
 
                 <button 
                   onClick={() => setViewPartModal(null)}
-                  className="px-6 py-2.5 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 rounded-xl font-semibold text-sm"
+                  className="px-6 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-100 rounded-xl font-semibold text-sm"
                 >
                   Fechar Consulta
                 </button>
@@ -2441,42 +2622,42 @@ export default function App() {
       {/* TOOLTIP FLUTUANTE DE IMAGEM */}
       {hoveredImage && (
         <div 
-          className="fixed z-[99999] p-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl pointer-events-none animate-in fade-in zoom-in-95 duration-150"
+          className="fixed z-[99999] p-2 bg-white dark:bg-[#121212] border border-slate-200 dark:border-zinc-700 rounded-2xl shadow-2xl pointer-events-none animate-in fade-in zoom-in-95 duration-150"
           style={{ 
             top: `${Math.max(20, hoveredImage.top - 120)}px`, 
             left: `${Math.min(window.innerWidth - 250, hoveredImage.left)}px` 
           }}
         >
           <img src={hoveredImage.url} alt={hoveredImage.name} className="w-56 h-56 object-cover rounded-xl" />
-          <span className="block text-xs font-bold text-slate-800 dark:text-slate-100 mt-2 px-1 text-center truncate max-w-[224px]">{hoveredImage.name}</span>
+          <span className="block text-xs font-bold text-slate-800 dark:text-zinc-100 mt-2 px-1 text-center truncate max-w-[224px]">{hoveredImage.name}</span>
         </div>
       )}
 
       {/* MODAL DE CONFIRMAÇÃO DE EXCLUSÃO */}
       {deleteModal.isOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 max-w-md w-full p-6 shadow-2xl space-y-5">
-            <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
-              <h3 className="font-bold text-base text-slate-900 dark:text-slate-100 flex items-center gap-2 text-red-600 dark:text-red-400">
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-[#121212] rounded-3xl border border-slate-200 dark:border-zinc-800 max-w-md w-full p-6 shadow-2xl space-y-5">
+            <div className="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-4">
+              <h3 className="font-bold text-base text-red-500 flex items-center gap-2">
                 <Icons.AlertCircle size={20} /> Confirmar Exclusão
               </h3>
-              <button onClick={() => setDeleteModal({ isOpen: false, type: '', id: null, title: '' })} className="text-slate-400 hover:text-slate-600">
+              <button onClick={() => setDeleteModal({ isOpen: false, type: '', id: null, title: '' })} className="text-zinc-400 hover:text-zinc-200">
                 <Icons.Close size={18} />
               </button>
             </div>
 
-            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            <p className="text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">
               Deseja realmente excluir <strong className="text-slate-900 dark:text-white">"{deleteModal.title}"</strong>?
             </p>
 
-            <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 text-xs text-red-600 dark:text-red-300 font-medium">
+            <div className="p-3 rounded-xl bg-red-950/40 border border-red-900/50 text-xs text-red-300 font-medium">
               ⚠️ Esta ação é irreversível e os dados serão apagados permanentemente.
             </div>
 
             <div className="flex gap-3 pt-2">
               <button
                 onClick={() => setDeleteModal({ isOpen: false, type: '', id: null, title: '' })}
-                className="flex-1 py-2.5 px-4 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 transition-colors"
+                className="flex-1 py-2.5 px-4 rounded-xl border border-slate-200 dark:border-zinc-800 hover:bg-slate-50 dark:hover:bg-zinc-800 text-xs font-semibold text-slate-700 dark:text-zinc-300 transition-colors"
               >
                 Cancelar
               </button>
