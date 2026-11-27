@@ -216,6 +216,7 @@ export default function App() {
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
   const [selectedPartForQuote, setSelectedPartForQuote] = useState(null);
   const [viewPartModal, setViewPartModal] = useState(null);
+  const [fullImageModalUrl, setFullImageModalUrl] = useState(null); // Modal para imagem completa
   const [mpSelectedPartId, setMpSelectedPartId] = useState("");
   const [mpManualCost, setMpManualCost] = useState("25.00");
   const [mpDesiredMargin, setMpDesiredMargin] = useState(settings.mpTargetMargin || 45);
@@ -2499,11 +2500,18 @@ export default function App() {
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
           <div className="bg-white dark:bg-[#121212] rounded-3xl border border-slate-200 dark:border-zinc-800 max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl relative">
             
-            <div className="relative w-full h-56 bg-[#18181b] overflow-hidden">
+            <div className="relative w-full h-56 bg-[#18181b] overflow-hidden group">
               {viewPartModal.imageUrl ? (
                 <>
                   <img src={viewPartModal.imageUrl} alt={viewPartModal.name} className="w-full h-full object-cover opacity-80" />
                   <div className="absolute inset-0 bg-gradient-to-t from-white dark:from-[#121212] via-black/30 to-transparent"></div>
+                  <button
+                    onClick={() => setFullImageModalUrl(viewPartModal.imageUrl)}
+                    className="absolute bottom-4 left-4 px-3 py-1.5 bg-black/70 hover:bg-black text-white rounded-xl text-xs font-semibold backdrop-blur-md flex items-center gap-1.5 opacity-90 hover:opacity-100 transition-all shadow-lg"
+                    title="Ver imagem completa"
+                  >
+                    <Icons.Image size={14} /> Ver Imagem Completa
+                  </button>
                 </>
               ) : (
                 <div className="w-full h-full bg-gradient-to-r from-orange-950/40 to-zinc-900 flex items-center justify-center">
@@ -2522,13 +2530,12 @@ export default function App() {
             <div className="p-8 -mt-12 relative space-y-6">
               <div>
                 <h2 className="text-2xl font-bold text-slate-900 dark:text-zinc-50">{viewPartModal.name}</h2>
-                <div className="flex items-center gap-3 mt-1">
+                <div className="flex flex-col gap-1 mt-1">
                   {viewPartModal.fileName && (
                     <p className="text-xs text-zinc-400 font-mono">Arquivo: {viewPartModal.fileName}</p>
                   )}
                   {viewPartModal.modelUrl && (
-                    <>
-                      {viewPartModal.fileName && <span className="text-zinc-700">•</span>}
+                    <div>
                       <a 
                         href={viewPartModal.modelUrl} 
                         target="_blank" 
@@ -2537,7 +2544,7 @@ export default function App() {
                       >
                         LINK ↗
                       </a>
-                    </>
+                    </div>
                   )}
                 </div>
               </div>
@@ -2615,6 +2622,21 @@ export default function App() {
               </div>
 
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL DE IMAGEM COMPLETA EM TELA CHEIA */}
+      {fullImageModalUrl && (
+        <div className="fixed inset-0 z-[100] bg-black/90 backdrop-blur-lg flex items-center justify-center p-4">
+          <div className="relative max-w-4xl max-h-[90vh] flex flex-col items-center">
+            <button
+              onClick={() => setFullImageModalUrl(null)}
+              className="absolute -top-12 right-0 p-2 text-white hover:text-orange-500 transition-colors bg-black/50 rounded-full"
+            >
+              <Icons.Close size={24} />
+            </button>
+            <img src={fullImageModalUrl} alt="Imagem Completa" className="max-w-full max-h-[85vh] object-contain rounded-2xl shadow-2xl border border-zinc-800" />
           </div>
         </div>
       )}
