@@ -215,6 +215,8 @@ export default function App() {
   const [mpSelectedPartId, setMpSelectedPartId] = useState("");
   const [mpManualCost, setMpManualCost] = useState("25.00");
   const [mpDesiredMargin, setMpDesiredMargin] = useState(40);
+  const [mpPricingMode, setMpPricingMode] = useState("margin"); // "margin" ou "target_price"
+  const [mpTargetPrice, setMpTargetPrice] = useState("29.90");
   const [mlCategory, setMlCategory] = useState("MLB1367");
   const [mlSyncLoading, setMlSyncLoading] = useState(false);
   const [mlSyncStatus, setMlSyncStatus] = useState(null);
@@ -525,8 +527,8 @@ export default function App() {
   }, [settings, printers, filaments, components]);
 
   const calculateMarketplaceScenarios = useMemo(() => {
-    return (baseUnitCost, targetNetMarginPct) => {
-      const mPct = Math.min(85, Math.max(0, parseNum(targetNetMarginPct))) / 100;
+    return (baseUnitCost, targetNetMarginPct, pricingMode, targetPriceVal) => {
+      const mode = pricingMode || "margin";
       const classicComm = parseNum(settings.mlClassicRate) / 100;
       const premiumComm = parseNum(settings.mlPremiumRate) / 100;
       const mlFixedUnder79 = parseNum(settings.mlUnder79FixedFee);
@@ -534,6 +536,94 @@ export default function App() {
       const isCpf = settings.shopeeAccountType === "CPF";
       const cpfExtra = isCpf ? 3.00 : 0;
       const campaignExtra = settings.shopeeCampaignExtra ? 0.025 : 0;
+
+      const solveMLByTarget = (commRate, label) => {
+        const finalPrice = parseNum(targetPriceVal);
+        const feeApplied = finalPrice < 79 ? mlFixedUnder79 : 0;
+        const shippingApplied = finalPrice >= 79 ? mlShippingOver79 : 0;
+        const commissionValue = finalPrice * commRate;
+        const netProfit = finalPrice - commissionValue - feeApplied - shippingApplied - baseUnitCost;
+        const realMargin = finalPrice > 0 ? (netProfit / finalPrice) * 100 : 0;
+
+        let ruleNote = finalPrice < 79 
+          ? `Preço Alvo Fixo (Abaixo de R$ 79): Tarifa fixa de ${formatCurrency(mlFixedUnder79)} + ${Math.round(commRate * 100)}%`
+          : `Preço Alvo Fixo (A partir de R$ 79): Frete Grátis (${formatCurrency(mlShippingOver79)}) + ${Math.round(commRate * 100)}%`;
+
+        return {
+          id: label.toLowerCase().replace(/\s/g, '_'),
+          channel: "Mercado Livre",
+          offerType: label,
+          finalPrice,
+          commissionPct: Math.round(commRate * 100),
+          commissionValue,
+          fixedFee: feeApplied,
+          shippingCost: shippingApplied,
+          netProfit,
+          realMargin,
+          ruleNote,
+          trapAlert: null
+        };
+      };
+
+      const solveShopeeByTarget = () => {
+        const finalPrice = parseNum(targetPriceVal);
+        const rate1 = 0.20 + campaignExtra;
+        const fix1 = 4.50 + cpfExtra;
+        const rate2 = 0.14 + campaignExtra;
+
+        let appliedRate = rate1;
+        let appliedFix = fix1;
+        let tierName = "";
+
+        if (finalPrice <= 79.99) {
+          appliedRate = rate1;
+          appliedFix = fix1;
+          tierName = "Shopee (Até R$ 79,99): 20% + R$ 4,50";
+        } else if (finalPrice <= 99.99) {
+          appliedRate = rate2;
+          appliedFix = 16.00 + cpfExtra;
+          tierName = "Shopee (R$ 80 a R$ 99,99): 14% + R$ 16,00";
+        } else if (finalPrice <= 199.99) {
+          appliedRate = rate2;
+          appliedFix = 20.00 + cpfExtra;
+          tierName = "Shopee (R$ 100 a R$ 199,99): 14% + R$ 20,00";
+        } else {
+          appliedRate = rate2;
+          appliedFix = 26.00 + cpfExtra;
+          tierName = "Shopee (R$ 200+): 14% + R$ 26,00";
+        }
+
+        const commissionValue = finalPrice * appliedRate;
+        const netProfit = finalPrice - commissionValue - appliedFix - baseUnitCost;
+        const realMargin = finalPrice > 0 ? (netProfit / finalPrice) * 100 : 0;
+
+        return {
+          id: 'shopee_standard',
+          channel: "Shopee",
+          offerType: "Padrão",
+          finalPrice,
+          commissionPct: Math.round(appliedRate * 100),
+          commissionValue,
+          fixedFee: appliedFix,
+          shippingCost: 0,
+          netProfit,
+          realMargin,
+          ruleNote: tierName,
+          trapAlert: null
+        };
+      };
+
+      if (mode === 'target_price') {
+        const scList = [
+          solveMLByTarget(classicComm, "Clássico"),
+          solveMLByTarget(premiumComm, "Premium"),
+          solveShopeeByTarget()
+        ];
+        const bestOption = scList.reduce((prev, curr) => (curr.netProfit > prev.netProfit ? curr : prev), scList[0]);
+        return { scenarios: scList, bestOption };
+      }
+
+      const mPct = Math.min(85, Math.max(0, parseNum(targetNetMarginPct))) / 100;
 
       const solveML = (commRate, label) => {
         const denomUnder = 1 - commRate - mPct;
@@ -1595,7 +1685,7 @@ export default function App() {
           {activeTab === 'marketplaces' && (() => {
             const selectedPart = parts.find(p => p.id === mpSelectedPartId);
             const activeUnitCost = selectedPart ? calculateCosts(selectedPart).unitCost : parseNum(mpManualCost);
-            const { scenarios, bestOption } = calculateMarketplaceScenarios(activeUnitCost, mpDesiredMargin);
+            const { scenarios, bestOption } = calculateMarketplaceScenarios(activeUnitCost, mpDesiredMargin, mpPricingMode, mpTargetPrice);
 
             return (
               <div className="space-y-6">
@@ -1609,7 +1699,7 @@ export default function App() {
                   </p>
                 </div>
 
-                <div className="bg-white dark:bg-slate-900/90 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm">
+                <div className="bg-white dark:bg-slate-900/90 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm space-y-6">
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-end">
                     <div className="md:col-span-5">
                       <label className="block text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider mb-2">
@@ -1646,52 +1736,78 @@ export default function App() {
                       />
                     </div>
 
-                    <div className="md:col-span-4">
-                      <div className="flex justify-between items-center mb-2">
-                        <label className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
-                          Margem Líquida Desejada
-                        </label>
-                        <span className="text-sm font-extrabold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-0.5 rounded-lg border border-emerald-200 dark:border-emerald-800">
-                          {mpDesiredMargin}%
-                        </span>
+                    <div className="md:col-span-4 space-y-2">
+                      <div className="flex justify-between items-center">
+                        <div className="flex items-center gap-2">
+                          <label className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">Modo de Cálculo:</label>
+                        </div>
+                        <select
+                          value={mpPricingMode}
+                          onChange={(e) => setMpPricingMode(e.target.value)}
+                          className="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-blue-600 dark:text-blue-400 focus:outline-none"
+                        >
+                          <option value="margin">Margem Desejada (%)</option>
+                          <option value="target_price">Preço Alvo (R$)</option>
+                        </select>
                       </div>
-                      <input
-                        type="range"
-                        min="10"
-                        max="75"
-                        step="1"
-                        value={mpDesiredMargin}
-                        onChange={(e) => setMpDesiredMargin(parseInt(e.target.value))}
-                        className="w-full accent-emerald-600 cursor-pointer"
-                      />
+
+                      {mpPricingMode === 'margin' ? (
+                        <div>
+                          <div className="flex justify-between items-center mb-1">
+                            <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 uppercase">Margem Líquida</span>
+                            <span className="text-xs font-extrabold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-200">
+                              {mpDesiredMargin}%
+                            </span>
+                          </div>
+                          <input
+                            type="range"
+                            min="10"
+                            max="75"
+                            step="1"
+                            value={mpDesiredMargin}
+                            onChange={(e) => setMpDesiredMargin(parseInt(e.target.value))}
+                            className="w-full accent-emerald-600 cursor-pointer"
+                          />
+                        </div>
+                      ) : (
+                        <div>
+                          <div className="flex justify-between items-center mb-1">
+                            <span className="text-[11px] font-semibold text-blue-600 dark:text-blue-400 uppercase">Preço Alvo Concorrente</span>
+                          </div>
+                          <input
+                            type="text"
+                            placeholder="Ex: 19.90"
+                            value={mpTargetPrice}
+                            onChange={(e) => setMpTargetPrice(e.target.value)}
+                            className="w-full px-3 py-1.5 rounded-xl border border-blue-500 bg-blue-50/20 dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-bold focus:outline-none"
+                          />
+                        </div>
+                      )}
                     </div>
                   </div>
 
-                  <div className="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 space-y-4">
-                    <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
-                      <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
-                        <span className="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Categoria ML:</span>
-                        <select
-                          value={mlCategory}
-                          onChange={(e) => setMlCategory(e.target.value)}
-                          className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold text-slate-800 dark:text-slate-200"
-                        >
-                          <option value="MLB1367">Arte, Papelaria e Armarinho</option>
-                          <option value="MLB1574">Casa, Móveis e Decoração</option>
-                          <option value="MLB1132">Brinquedos e Hobbies</option>
-                          <option value="MLB1051">Celulares e Acessórios</option>
-                          <option value="MLB1648">Informática e Setup</option>
-                          <option value="MLB5672">Acessórios para Veículos</option>
-                        </select>
-                      </div>
+                  <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+                    <div className="flex items-center gap-3">
+                      <select
+                        value={mlCategory}
+                        onChange={(e) => setMlCategory(e.target.value)}
+                        className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300"
+                      >
+                        <option value="MLB1367">Arte, Papelaria e Armarinho (Clássico 13% | Prem 18%)</option>
+                        <option value="MLB1574">Casa, Móveis e Decoração (Clássico 13.5% | Prem 18.5%)</option>
+                        <option value="MLB1132">Brinquedos e Hobbies (Clássico 14% | Prem 19%)</option>
+                        <option value="MLB1051">Celulares e Acessórios (Clássico 12% | Prem 17%)</option>
+                        <option value="MLB1648">Informática e Setup (Clássico 12% | Prem 17%)</option>
+                        <option value="MLB5672">Acessórios para Veículos (Clássico 13% | Prem 18%)</option>
+                      </select>
 
                       <button
                         type="button"
                         disabled={mlSyncLoading}
-                        onClick={() => syncMercadoLivreApi(bestOption?.finalPrice || activeUnitCost * 2)}
-                        className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-sm transition-all flex items-center gap-2 disabled:opacity-50"
+                        onClick={() => syncMercadoLivreApi(activeUnitCost)}
+                        className="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded-xl text-xs flex items-center gap-2 shadow-sm transition-all disabled:opacity-50"
                       >
-                        <Icons.Sparkles size={15} />
+                        <Icons.Sparkles size={14} />
                         {mlSyncLoading ? "Sincronizando..." : "Sincronizar Taxas Reais (API ML)"}
                       </button>
                     </div>
