@@ -938,6 +938,8 @@ export default function App() {
     let totalLaborMinutes = 0;
     let totalPlates = 0;
     let totalManualFixed = 0;
+    let maxPercentCost = 0;
+    let baseBatchQty = 1;
     let firstImageUrl = "";
     let firstPrinterId = "";
     const filamentMap = {};
@@ -947,26 +949,33 @@ export default function App() {
     const mergedFromParts = [];
     const notesLines = ["📦 KIT MESCLADO - COMPOSIÇÃO DETALHADA:"];
 
-    items.forEach(({ part, qty }) => {
-      const batchDivider = Math.max(1, parseNum(part.quantityProduced));
-      const multiplier = qty / batchDivider;
+    items.forEach(({ part, qty }, index) => {
+      const partBatch = Math.max(1, parseNum(part.quantityProduced));
+      if (index === 0) {
+        baseBatchQty = partBatch;
+      } else if (partBatch > baseBatchQty) {
+        baseBatchQty = partBatch;
+      }
 
       if (!firstImageUrl && part.imageUrl) firstImageUrl = part.imageUrl;
       if (!firstPrinterId && part.printerId) firstPrinterId = part.printerId;
 
       const [pH, pM] = (part.printTime || "00:00").split(':').map(Number);
-      const partPrintMins = ((pH || 0) * 60 + (pM || 0)) * multiplier;
+      const partPrintMins = ((pH || 0) * 60 + (pM || 0)) * qty;
       totalPrintMinutes += partPrintMins;
 
       const [lH, lM] = (part.extraLaborHours || "00:00").split(':').map(Number);
-      const partLaborMins = ((lH || 0) * 60 + (lM || 0)) * multiplier;
+      const partLaborMins = ((lH || 0) * 60 + (lM || 0)) * qty;
       totalLaborMinutes += partLaborMins;
 
-      totalPlates += (parseNum(part.platesCount) || 1) * multiplier;
+      const partPlates = (parseNum(part.platesCount) || 1) * qty;
+      totalPlates += partPlates;
 
-      const partCalc = calculateCosts(part);
-      const partFixedTotal = (partCalc.manualAdditional + partCalc.percentCostValue) * qty;
-      totalManualFixed += partFixedTotal;
+      totalManualFixed += parseNum(part.manualAdditionalCosts) * qty;
+      const partPct = parseNum(part.manualAdditionalPercent || 0);
+      if (partPct > maxPercentCost) {
+        maxPercentCost = partPct;
+      }
 
       if (part.modelUrl) {
         part.modelUrl.split('\n').map(u => u.trim()).filter(Boolean).forEach(u => {
@@ -982,7 +991,7 @@ export default function App() {
       if (part.usedFilaments && Array.isArray(part.usedFilaments)) {
         part.usedFilaments.forEach(uf => {
           if (!uf.filamentId) return;
-          const grams = parseNum(uf.grams) * multiplier;
+          const grams = parseNum(uf.grams) * qty;
           filamentMap[uf.filamentId] = (filamentMap[uf.filamentId] || 0) + grams;
         });
       }
@@ -990,7 +999,7 @@ export default function App() {
       if (part.usedComponents && Array.isArray(part.usedComponents)) {
         part.usedComponents.forEach(uc => {
           if (!uc.componentId) return;
-          const cQty = parseNum(uc.quantity) * multiplier;
+          const cQty = parseNum(uc.quantity) * qty;
           componentMap[uc.componentId] = (componentMap[uc.componentId] || 0) + cQty;
         });
       }
@@ -1002,12 +1011,12 @@ export default function App() {
         qty
       });
 
-      notesLines.push(`• ${qty}x ${part.name}${part.sku ? ` [SKU: ${part.sku}]` : ''} — Impressão: ${hoursToTime(partPrintMins / 60)}h | Placas: ${Math.ceil((parseNum(part.platesCount) || 1) * multiplier)}`);
+      notesLines.push(`• ${qty}x ${part.name}${part.sku ? ` [SKU: ${part.sku}]` : ''} — Impressão: ${hoursToTime(partPrintMins / 60)}h | Placas: ${Math.round(partPlates)}`);
     });
 
     const mergedFilaments = Object.entries(filamentMap).map(([filamentId, grams]) => ({
       filamentId,
-      grams: Number(grams.toFixed(1)).toString()
+      grams: Number(grams.toFixed(2)).toString().replace('.', ',')
     }));
 
     const mergedComponents = Object.entries(componentMap).map(([componentId, quantity]) => ({
@@ -1028,9 +1037,10 @@ export default function App() {
       printerId: firstPrinterId,
       printTime: hoursToTime(totalPrintMinutes / 60),
       extraLaborHours: hoursToTime(totalLaborMinutes / 60),
-      platesCount: Math.max(1, Math.ceil(totalPlates)),
-      quantityProduced: 1,
+      platesCount: Math.max(1, Math.round(totalPlates)),
+      quantityProduced: baseBatchQty,
       manualAdditionalCosts: totalManualFixed.toFixed(2),
+      manualAdditionalPercent: maxPercentCost.toString(),
       usedFilaments: mergedFilaments.length > 0 ? mergedFilaments : [{ filamentId: "", grams: "" }],
       usedComponents: mergedComponents,
       mergedFromParts,
@@ -3310,7 +3320,11 @@ export default function App() {
                     <span className="font-bold text-zinc-200">{previewObj.platesCount} placa(s)</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-zinc-400">Custo de Produção Total do Kit:</span>
+                    <span className="text-zinc-400">Qtd de Kits no Lote:</span>
+                    <span className="font-bold text-zinc-200">{previewObj.quantityProduced} kit(s)</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-zinc-400">Custo Unitário do Kit (÷ {previewObj.quantityProduced}):</span>
                     <span className="font-extrabold text-orange-400">{formatCurrency(previewCalc.unitCost)}</span>
                   </div>
                   <div className="flex justify-between pt-2 border-t border-zinc-800">
