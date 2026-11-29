@@ -2070,117 +2070,270 @@ export default function App() {
             const selectedPart = parts.find(p => p.id === mpSelectedPartId);
             const activeUnitCost = selectedPart ? calculateCosts(selectedPart).unitCost : parseNum(mpManualCost);
             const { scenarios, bestOption } = calculateMarketplaceScenarios(activeUnitCost, mpDesiredMargin, mpPricingMode, mpTargetPrice);
+            const chosenScenario = scenarios.find(s => s.id === selectedMarketplaceOverrideId) || bestOption;
+
+            // Define estilo do banner principal conforme a margem/lucro do melhor cenário
+            const bannerProfit = chosenScenario?.netProfit ?? 0;
+            const bannerMargin = chosenScenario?.realMargin ?? 0;
+            let bannerStyle = {
+              bg: 'bg-gradient-to-r from-emerald-600 to-teal-600 border-emerald-400/50 text-zinc-950',
+              iconBg: 'bg-emerald-950/30 text-emerald-100',
+              badge: '▲ MARGEM SAUDÁVEL (DESTAQUE)'
+            };
+            if (bannerProfit < 0) {
+              bannerStyle = {
+                bg: 'bg-gradient-to-r from-orange-600 to-amber-600 border-orange-400/50 text-zinc-950',
+                iconBg: 'bg-zinc-950/80 text-orange-400',
+                badge: '▲ MARGEM IDEAL / DESTAQUE'
+              };
+            } else if (bannerMargin < 30) {
+              bannerStyle = {
+                bg: 'bg-gradient-to-r from-amber-500 to-orange-500 border-amber-300/50 text-zinc-950',
+                iconBg: 'bg-amber-950/25 text-zinc-950',
+                badge: '⚠ MARGEM BAIXA'
+              };
+            }
 
             return (
               <div className="space-y-6">
+                {/* CABEÇALHO */}
                 <div>
                   <span className="text-[11px] font-bold uppercase tracking-widest text-orange-500 block mb-1">Canais de Venda</span>
-                  <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-zinc-50">Simulador Mercado Livre & Shopee</h2>
-                  <p className="text-sm text-slate-500 dark:text-zinc-400 mt-1">Calcule o preço ideal considerando comissões, tarifas fixas e frete grátis.</p>
+                  <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-zinc-50">Precificação Inteligente de Marketplaces</h2>
+                  <p className="text-sm text-slate-500 dark:text-zinc-400 mt-1">Calcule o preço exato de anúncio no Mercado Livre e Shopee com as regras vigentes para garantir seu lucro líquido.</p>
                 </div>
 
-                <div className="bg-white dark:bg-[#121212] rounded-2xl border border-slate-200/80 dark:border-zinc-800 p-6 shadow-sm grid grid-cols-1 md:grid-cols-4 gap-4">
-                  <div>
-                    <label className="block text-[11px] font-bold text-zinc-400 uppercase mb-2">Projeto do Catálogo</label>
+                {/* CARD DE CONTROLES DE SIMULAÇÃO */}
+                <div className="bg-white dark:bg-[#121212] rounded-2xl border border-slate-200/80 dark:border-zinc-800 p-6 shadow-sm space-y-5">
+                  <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-end">
+                    <div className="md:col-span-5">
+                      <label className="block text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase tracking-wider mb-2">
+                        Escolher Projeto do Catálogo (ou Simulação Manual)
+                      </label>
+                      <select
+                        value={mpSelectedPartId}
+                        onChange={e => setMpSelectedPartId(e.target.value)}
+                        className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#18181b] text-sm font-bold text-slate-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                      >
+                        <option value="">-- Simulação Avulsa (Digitar Custo) --</option>
+                        {parts.map(p => (
+                          <option key={p.id} value={p.id}>{p.name} ({formatCurrency(calculateCosts(p).unitCost)})</option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="md:col-span-3">
+                      <label className="block text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase tracking-wider mb-2">
+                        Custo de Produção (UN)
+                      </label>
+                      <input
+                        type="text"
+                        disabled={!!selectedPart}
+                        value={selectedPart ? activeUnitCost.toFixed(2) : mpManualCost}
+                        onChange={e => setMpManualCost(e.target.value)}
+                        className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#18181b] text-sm font-bold text-slate-900 dark:text-zinc-100 disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                      />
+                    </div>
+
+                    <div className="md:col-span-4 space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase tracking-wider">Modo de Cálculo</span>
+                        <select
+                          value={mpPricingMode}
+                          onChange={e => setMpPricingMode(e.target.value)}
+                          className="px-3 py-1 rounded-lg border border-orange-500/30 bg-orange-500/10 text-xs font-bold text-orange-400 focus:outline-none"
+                        >
+                          <option value="margin" className="bg-[#18181b] text-zinc-100">Margem Alvo (%)</option>
+                          <option value="target_price" className="bg-[#18181b] text-zinc-100">Preço Alvo (R$)</option>
+                        </select>
+                      </div>
+
+                      {mpPricingMode === 'margin' ? (
+                        <div>
+                          <label className="block text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-1">Margem Líquida Desejada (%)</label>
+                          <input
+                            type="number"
+                            value={mpDesiredMargin}
+                            onChange={e => setMpDesiredMargin(e.target.value)}
+                            className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#18181b] text-sm font-bold text-slate-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                          />
+                        </div>
+                      ) : (
+                        <div>
+                          <label className="block text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-1">Preço Alvo Concorrente</label>
+                          <input
+                            type="text"
+                            value={mpTargetPrice}
+                            onChange={e => setMpTargetPrice(e.target.value)}
+                            className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#18181b] text-sm font-bold text-slate-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                          />
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* LINHA DA API MERCADO LIVRE */}
+                  <div className="pt-4 border-t border-slate-100 dark:border-zinc-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <select
-                      value={mpSelectedPartId}
-                      onChange={e => setMpSelectedPartId(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#18181b] text-xs font-bold"
+                      value={mlCategory}
+                      onChange={e => setMlCategory(e.target.value)}
+                      className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#18181b] text-xs font-bold text-slate-800 dark:text-zinc-200 max-w-xs"
                     >
-                      <option value="">Usar Custo Manual</option>
-                      {parts.map(p => (
-                        <option key={p.id} value={p.id}>{p.name} ({formatCurrency(calculateCosts(p).unitCost)})</option>
-                      ))}
+                      <option value="MLB1367">Arte, Papelaria e Armarinho (Clássico 13% | P...</option>
+                      <option value="MLB1132">Brinquedos e Hobbies (Clássico 13% | P...</option>
+                      <option value="MLB1574">Casa, Móveis e Decoração (Clássico 13% | P...</option>
+                      <option value="MLB1144">Consoles e Video Games (Clássico 13% | P...</option>
+                      <option value="MLB1051">Celulares e Telefones (Clássico 13% | P...</option>
+                      <option value="MLB1648">Informática & Setup (Clássico 13% | P...</option>
                     </select>
-                  </div>
 
-                  <div>
-                    <label className="block text-[11px] font-bold text-zinc-400 uppercase mb-2">Custo Unitário Base (R$)</label>
-                    <input
-                      type="text"
-                      disabled={!!selectedPart}
-                      value={selectedPart ? activeUnitCost.toFixed(2) : mpManualCost}
-                      onChange={e => setMpManualCost(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#18181b] text-xs font-bold disabled:opacity-60"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-[11px] font-bold text-zinc-400 uppercase mb-2">Modo de Cálculo</label>
-                    <select
-                      value={mpPricingMode}
-                      onChange={e => setMpPricingMode(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#18181b] text-xs font-bold"
+                    <button
+                      type="button"
+                      disabled={mlSyncLoading}
+                      onClick={() => syncMercadoLivreApi(chosenScenario?.finalPrice || 55)}
+                      className="px-5 py-2.5 rounded-xl border border-orange-500/40 bg-orange-500/10 hover:bg-orange-500 hover:text-zinc-950 text-orange-400 text-xs font-extrabold flex items-center justify-center gap-2 transition-all disabled:opacity-50"
                     >
-                      <option value="margin">Definir Margem Líquida (%)</option>
-                      <option value="target_price">Definir Preço de Venda (R$)</option>
-                    </select>
+                      <Icons.Sparkles size={15} />
+                      {mlSyncLoading ? "Sincronizando..." : "Sincronizar Taxas Reais (API ML)"}
+                    </button>
                   </div>
 
-                  <div>
-                    {mpPricingMode === 'margin' ? (
-                      <>
-                        <label className="block text-[11px] font-bold text-zinc-400 uppercase mb-2">Margem Líquida Desejada (%)</label>
-                        <input
-                          type="number"
-                          value={mpDesiredMargin}
-                          onChange={e => setMpDesiredMargin(e.target.value)}
-                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#18181b] text-xs font-bold"
-                        />
-                      </>
-                    ) : (
-                      <>
-                        <label className="block text-[11px] font-bold text-zinc-400 uppercase mb-2">Preço de Venda Alvo (R$)</label>
-                        <input
-                          type="text"
-                          value={mpTargetPrice}
-                          onChange={e => setMpTargetPrice(e.target.value)}
-                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#18181b] text-xs font-bold"
-                        />
-                      </>
-                    )}
-                  </div>
+                  {mlSyncStatus && (
+                    <div className="px-4 py-3 rounded-xl bg-emerald-950/40 border border-emerald-700/50 text-xs font-bold text-emerald-400 flex items-center justify-between">
+                      <span>{mlSyncStatus.text}</span>
+                      <button type="button" onClick={() => setMlSyncStatus(null)} className="text-emerald-300 hover:text-white"><Icons.Close size={14} /></button>
+                    </div>
+                  )}
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {/* BANNER SUPERIOR DE DESTAQUE */}
+                {chosenScenario && (
+                  <div className={`rounded-3xl border p-6 shadow-xl flex items-center gap-5 transition-all ${bannerStyle.bg}`}>
+                    <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${bannerStyle.iconBg}`}>
+                      <Icons.TrendingUp size={22} />
+                    </div>
+                    <div>
+                      <span className="text-[10px] font-black uppercase tracking-widest opacity-85 block">
+                        {bannerStyle.badge}
+                      </span>
+                      <h3 className="text-xl md:text-2xl font-black tracking-tight mt-0.5">
+                        Anuncie no {chosenScenario.channel} ({chosenScenario.offerType}) por {formatCurrency(chosenScenario.finalPrice)}
+                      </h3>
+                      <p className="text-xs font-bold opacity-90 mt-0.5">
+                        Lucro líquido estimado de {formatCurrency(chosenScenario.netProfit)} ({chosenScenario.realMargin.toFixed(1)}%) por peça!
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {/* CARDS DE COMPARAÇÃO DE CENÁRIOS */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
                   {scenarios.map(sc => {
                     const isBest = bestOption && bestOption.id === sc.id;
+                    const isLoss = sc.netProfit < 0;
+                    const isHealthy = sc.realMargin >= 30 && !isLoss;
+                    const isLowMargin = !isLoss && sc.realMargin < 30;
+
+                    // Define cores e badges do card conforme o desempenho financeiro
+                    let cardBorder = 'border-slate-200/80 dark:border-zinc-800';
+                    let innerBoxClass = 'bg-slate-50 dark:bg-[#17171a] border-slate-200 dark:border-zinc-800';
+                    let profitTextClass = 'text-emerald-400';
+                    let topPill = null;
+
+                    if (isHealthy) {
+                      if (isBest) {
+                        cardBorder = 'border-emerald-500/80 shadow-lg shadow-emerald-950/20';
+                        topPill = (
+                          <span className="absolute -top-3 right-5 px-3 py-1 rounded-full bg-emerald-500 text-zinc-950 text-[10px] font-black uppercase tracking-wider shadow">
+                            ★ LUCRO SAUDÁVEL (≥30%)
+                          </span>
+                        );
+                      }
+                      innerBoxClass = 'bg-emerald-950/25 border-emerald-800/50';
+                      profitTextClass = 'text-emerald-400';
+                    } else if (isLowMargin) {
+                      cardBorder = isBest ? 'border-amber-500/80' : 'border-amber-500/35';
+                      innerBoxClass = 'bg-amber-950/25 border-amber-700/40';
+                      profitTextClass = 'text-amber-400';
+                      if (isBest) {
+                        topPill = (
+                          <span className="absolute -top-3 right-5 px-3 py-1 rounded-full bg-amber-500 text-zinc-950 text-[10px] font-black uppercase tracking-wider shadow">
+                            ★ MARGEM BAIXA (&lt;30%)
+                          </span>
+                        );
+                      }
+                    } else if (isLoss) {
+                      cardBorder = isBest ? 'border-orange-500/80' : 'border-red-900/60';
+                      innerBoxClass = isBest ? 'bg-[#17171a] border-zinc-800' : 'bg-red-950/25 border-red-900/50';
+                      profitTextClass = isBest ? 'text-emerald-400' : 'text-red-400';
+                      if (isBest) {
+                        topPill = (
+                          <span className="absolute -top-3 right-5 px-3 py-1 rounded-full bg-orange-500 text-zinc-950 text-[10px] font-black uppercase tracking-wider shadow">
+                            ★ MAIS COMPETITIVO
+                          </span>
+                        );
+                      }
+                    }
+
                     return (
-                      <div key={sc.id} className={`bg-white dark:bg-[#121212] rounded-2xl border p-6 space-y-4 ${isBest ? 'border-emerald-500/60 ring-1 ring-emerald-500/30' : 'border-slate-200/80 dark:border-zinc-800'}`}>
-                        <div className="flex items-center justify-between">
+                      <div
+                        key={sc.id}
+                        onClick={() => setSelectedMarketplaceOverrideId(sc.id)}
+                        className={`relative bg-white dark:bg-[#121212] rounded-2xl border p-6 space-y-5 cursor-pointer transition-all flex flex-col justify-between ${cardBorder}`}
+                      >
+                        {topPill}
+
+                        <div className="space-y-4">
                           <div>
-                            <span className="text-[10px] font-extrabold uppercase tracking-wider text-orange-400 block">{sc.channel}</span>
-                            <h3 className="font-bold text-base text-white">{sc.offerType}</h3>
+                            <span className="text-[10px] font-extrabold uppercase tracking-wider text-zinc-400 block">
+                              {sc.channel}
+                            </span>
+                            <h3 className="font-extrabold text-lg text-slate-900 dark:text-white mt-0.5">{sc.offerType}</h3>
                           </div>
-                          {isBest && <span className="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-extrabold">MELHOR LUCRO</span>}
-                        </div>
 
-                        <div className="p-4 rounded-xl bg-[#18181b] border border-zinc-800">
-                          <span className="text-[10px] text-zinc-400 uppercase block">Preço Sugerido no Anúncio</span>
-                          <span className="text-2xl font-black text-white">{formatCurrency(sc.finalPrice)}</span>
-                        </div>
-
-                        <div className="space-y-1.5 text-xs">
-                          <div className="flex justify-between text-zinc-400">
-                            <span>Comissão ({sc.commissionPct}%)</span>
-                            <span className="text-red-400">-{formatCurrency(sc.commissionValue)}</span>
-                          </div>
-                          <div className="flex justify-between text-zinc-400">
-                            <span>Tarifa Fixa / Frete</span>
-                            <span className="text-red-400">-{formatCurrency(sc.fixedFee)}</span>
-                          </div>
-                          <div className="flex justify-between text-zinc-400">
-                            <span>Custo Produção</span>
-                            <span>-{formatCurrency(activeUnitCost)}</span>
-                          </div>
-                          <div className="flex justify-between pt-2 border-t border-zinc-800 font-extrabold text-sm">
-                            <span className="text-zinc-200">Lucro Líquido</span>
-                            <span className={sc.netProfit >= 0 ? 'text-emerald-400' : 'text-red-500'}>
-                              {formatCurrency(sc.netProfit)} ({sc.realMargin.toFixed(1)}%)
+                          <div className={`p-4 rounded-xl border ${innerBoxClass}`}>
+                            <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">Preço Final do Anúncio</span>
+                            <span className="text-2xl font-black text-slate-900 dark:text-white block mt-1">{formatCurrency(sc.finalPrice)}</span>
+                            <span className={`text-xs font-bold block mt-1 ${profitTextClass}`}>
+                              {sc.netProfit < 0 && !isBest
+                                ? `Prejuízo: ${formatCurrency(sc.netProfit)} (${sc.realMargin.toFixed(1)}%)`
+                                : `Lucro Líquido: ${formatCurrency(sc.netProfit)} (${sc.realMargin.toFixed(1)}%)`}
                             </span>
                           </div>
+
+                          <div className="space-y-2 text-xs pt-1">
+                            <div className="flex justify-between text-zinc-400">
+                              <span>Custo de Produção:</span>
+                              <span className="text-zinc-200 font-bold">{formatCurrency(activeUnitCost)}</span>
+                            </div>
+                            <div className="flex justify-between text-zinc-400">
+                              <span>Comissão ({sc.commissionPct}%):</span>
+                              <span className="text-red-400 font-bold">- {formatCurrency(sc.commissionValue)}</span>
+                            </div>
+                            <div className="flex justify-between text-zinc-400">
+                              <span>Tarifa Fixa:</span>
+                              <span className="text-red-400 font-bold">- {formatCurrency(sc.fixedFee)}</span>
+                            </div>
+                          </div>
                         </div>
-                        <p className="text-[10px] text-zinc-500 leading-relaxed">{sc.ruleNote}</p>
+
+                        <div className="pt-2">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              const prodName = selectedPart ? selectedPart.name : "Produto 3D Personalizado";
+                              const summary = `🛒 *ANÚNCIO ${sc.channel} (${sc.offerType})*\n📦 *Produto:* ${prodName}\n💰 *Preço de Venda:* ${formatCurrency(sc.finalPrice)}\n💵 *Lucro Líquido Estimado:* ${formatCurrency(sc.netProfit)} (${sc.realMargin.toFixed(1)}%)`;
+                              navigator.clipboard.writeText(summary);
+                              setCopiedAdId(sc.id);
+                              setTimeout(() => setCopiedAdId(null), 2000);
+                            }}
+                            className="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-[#1a1a1f] hover:bg-orange-500 hover:text-zinc-950 border border-slate-200 dark:border-zinc-800 text-xs font-bold text-slate-700 dark:text-zinc-200 transition-colors flex items-center justify-center gap-2"
+                          >
+                            <Icons.Store size={14} className="text-orange-400" />
+                            {copiedAdId === sc.id ? "Copiado!" : "Copiar Preço & Resumo"}
+                          </button>
+                        </div>
                       </div>
                     );
                   })}
