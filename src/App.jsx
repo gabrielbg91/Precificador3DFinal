@@ -96,6 +96,13 @@ const timeToHours = (timeStr) => {
   return (h || 0) + (m || 0) / 60;
 };
 
+const hoursToTime = (totalHours) => {
+  const totalMinutes = Math.round((totalHours || 0) * 60);
+  const h = Math.floor(totalMinutes / 60);
+  const m = totalMinutes % 60;
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+};
+
 // --- APP PRINCIPAL ---
 export default function App() {
   const [user, setUser] = useState(null);
@@ -244,6 +251,11 @@ export default function App() {
 
   const [catalogSearch, setCatalogSearch] = useState("");
   const [sortConfig, setSortConfig] = useState({ key: 'name', direction: 'asc' });
+  const [mergeMode, setMergeMode] = useState(false);
+  const [selectedForMerge, setSelectedForMerge] = useState({}); // { [partId]: quantity }
+  const [mergeModalOpen, setMergeModalOpen] = useState(false);
+  const [mergedKitName, setMergedKitName] = useState("");
+  const [mergedKitSku, setMergedKitSku] = useState("");
   const [quoteModalOpen, setQuoteModalOpen] = useState(false);
   const [selectedPartForQuote, setSelectedPartForQuote] = useState(null);
   const [viewPartModal, setViewPartModal] = useState(null);
@@ -882,6 +894,110 @@ export default function App() {
     await saveToDb('parts', partId, dataToSave);
     setNewPart(createEmptyPart());
     setEditingPartId(null);
+  };
+
+  const togglePartForMerge = (partId) => {
+    setSelectedForMerge(prev => {
+      const updated = { ...prev };
+      if (updated[partId]) {
+        delete updated[partId];
+      } else {
+        updated[partId] = 1;
+      }
+      return updated;
+    });
+  };
+
+  const updateMergePartQty = (partId, qty) => {
+    const validQty = Math.max(1, parseInt(qty, 10) || 1);
+    setSelectedForMerge(prev => ({ ...prev, [partId]: validQty }));
+  };
+
+  const buildMergedPartObject = (customName, customSku) => {
+    const selectedIds = Object.keys(selectedForMerge);
+    const items = selectedIds
+      .map(id => ({ part: parts.find(p => p.id === id), qty: selectedForMerge[id] }))
+      .filter(entry => entry.part);
+
+    let totalPrintHours = 0;
+    let totalLaborHours = 0;
+    let totalPlates = 0;
+    let totalManualFixed = 0;
+    let firstImageUrl = "";
+    let firstPrinterId = "";
+    const filamentMap = {};
+    const componentMap = {};
+    const notesParts = [];
+
+    items.forEach(({ part, qty }) => {
+      const batchDivider = Math.max(1, parseNum(part.quantityProduced));
+      const multiplier = qty / batchDivider;
+
+      if (!firstImageUrl && part.imageUrl) firstImageUrl = part.imageUrl;
+      if (!firstPrinterId && part.printerId) firstPrinterId = part.printerId;
+
+      totalPrintHours += timeToHours(part.printTime) * multiplier;
+      totalLaborHours += timeToHours(part.extraLaborHours) * multiplier;
+      totalPlates += Math.ceil((parseNum(part.platesCount) || 1) * multiplier);
+      totalManualFixed += parseNum(part.manualAdditionalCosts) * multiplier;
+
+      if (part.usedFilaments && Array.isArray(part.usedFilaments)) {
+        part.usedFilaments.forEach(uf => {
+          if (!uf.filamentId) return;
+          const grams = parseNum(uf.grams) * multiplier;
+          filamentMap[uf.filamentId] = (filamentMap[uf.filamentId] || 0) + grams;
+        });
+      }
+
+      if (part.usedComponents && Array.isArray(part.usedComponents)) {
+        part.usedComponents.forEach(uc => {
+          if (!uc.componentId) return;
+          const cQty = parseNum(uc.quantity) * multiplier;
+          componentMap[uc.componentId] = (componentMap[uc.componentId] || 0) + cQty;
+        });
+      }
+
+      notesParts.push(`${qty}x ${part.name}${part.sku ? ` (${part.sku})` : ''}`);
+    });
+
+    const mergedFilaments = Object.entries(filamentMap).map(([filamentId, grams]) => ({
+      filamentId,
+      grams: Number(grams.toFixed(1)).toString()
+    }));
+
+    const mergedComponents = Object.entries(componentMap).map(([componentId, quantity]) => ({
+      componentId,
+      quantity: Math.ceil(quantity)
+    }));
+
+    const defaultName = customName?.trim() || `Kit: ${items.map(i => (i.qty > 1 ? `${i.qty}x ` : '') + i.part.name).join(' + ')}`;
+    const defaultSku = customSku?.trim() || `KIT-${items.map(i => i.part.sku || i.part.name.slice(0, 4).toUpperCase()).join('-')}`;
+
+    return {
+      ...createEmptyPart(),
+      name: defaultName,
+      sku: defaultSku,
+      imageUrl: firstImageUrl,
+      printerId: firstPrinterId,
+      printTime: hoursToTime(totalPrintHours),
+      extraLaborHours: hoursToTime(totalLaborHours),
+      platesCount: Math.max(1, totalPlates),
+      quantityProduced: 1,
+      manualAdditionalCosts: totalManualFixed.toFixed(2),
+      usedFilaments: mergedFilaments.length > 0 ? mergedFilaments : [{ filamentId: "", grams: "" }],
+      usedComponents: mergedComponents,
+      notes: `Combo mesclado contendo: ${notesParts.join(' + ')}.`
+    };
+  };
+
+  const handleConfirmMergeToEditor = () => {
+    const merged = buildMergedPartObject(mergedKitName, mergedKitSku);
+    setEditingPartId(null);
+    setNewPart(merged);
+    setMergeModalOpen(false);
+    setMergeMode(false);
+    setSelectedForMerge({});
+    setActiveTab('dashboard');
   };
 
   if (loading) {
@@ -1876,27 +1992,53 @@ export default function App() {
 
           {/* TELA: CATÁLOGO COMPLETO */}
           {activeTab === 'catalog' && (
-            <div className="space-y-6">
+            <div className="space-y-6 pb-24">
               <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                 <div>
                   <button onClick={() => setActiveTab('dashboard')} className="text-xs font-bold text-orange-500 hover:underline mb-1 inline-flex items-center gap-1">
                     ← Voltar ao Início / Cadastro
                   </button>
                   <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-zinc-50">Catálogo Completo de Projetos</h2>
-                  <p className="text-sm text-slate-500 dark:text-zinc-400 mt-1">Pesquise por nome ou SKU, filtre e ordene todos os seus modelos salvos.</p>
+                  <p className="text-sm text-slate-500 dark:text-zinc-400 mt-1">
+                    {mergeMode 
+                      ? "Selecione 2 ou mais projetos abaixo para somar custos, tempos e filamentos em um único kit." 
+                      : "Pesquise por nome ou SKU, filtre e ordene todos os seus modelos salvos."}
+                  </p>
                 </div>
 
-                <div className="relative w-full md:w-72">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-400">
-                    <Icons.Search size={16} />
+                <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (mergeMode) {
+                        setMergeMode(false);
+                        setSelectedForMerge({});
+                      } else {
+                        setMergeMode(true);
+                      }
+                    }}
+                    className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all inline-flex items-center gap-2 shadow-sm ${
+                      mergeMode
+                        ? "bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700"
+                        : "bg-orange-500/15 hover:bg-orange-500/25 text-orange-400 border border-orange-500/30"
+                    }`}
+                  >
+                    <Icons.Layers size={15} />
+                    {mergeMode ? "Cancelar Mesclagem" : "Mesclar Projetos (Criar Kit)"}
+                  </button>
+
+                  <div className="relative flex-1 md:w-72">
+                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-zinc-400">
+                      <Icons.Search size={16} />
+                    </div>
+                    <input 
+                      type="text" 
+                      placeholder="Buscar por nome ou SKU..." 
+                      value={catalogSearch}
+                      onChange={e => setCatalogSearch(e.target.value)}
+                      className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#121212] text-sm font-medium text-slate-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-orange-500 shadow-sm"
+                    />
                   </div>
-                  <input 
-                    type="text" 
-                    placeholder="Buscar por nome ou SKU..." 
-                    value={catalogSearch}
-                    onChange={e => setCatalogSearch(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#121212] text-sm font-medium text-slate-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-orange-500 shadow-sm"
-                  />
                 </div>
               </div>
 
@@ -1909,11 +2051,24 @@ export default function App() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                   {sortedParts.map(part => {
                     const calc = calculateCosts(part);
+                    const isSelectedForKit = !!selectedForMerge[part.id];
+                    const kitQty = selectedForMerge[part.id] || 1;
+
                     return (
                       <div 
                         key={part.id} 
-                        onClick={() => setViewPartModal({ ...part, calc })}
-                        className="bg-white dark:bg-[#121212] rounded-2xl border border-slate-200/80 dark:border-zinc-800 p-5 shadow-sm hover:border-orange-500/70 transition-all cursor-pointer flex flex-col justify-between group"
+                        onClick={() => {
+                          if (mergeMode) {
+                            togglePartForMerge(part.id);
+                          } else {
+                            setViewPartModal({ ...part, calc });
+                          }
+                        }}
+                        className={`bg-white dark:bg-[#121212] rounded-2xl border p-5 shadow-sm transition-all cursor-pointer flex flex-col justify-between group relative ${
+                          mergeMode && isSelectedForKit
+                            ? "border-orange-500 ring-2 ring-orange-500/40 bg-orange-500/5"
+                            : "border-slate-200/80 dark:border-zinc-800 hover:border-orange-500/70"
+                        }`}
                       >
                         <div className="space-y-4">
                           <div className="relative w-full h-44 rounded-xl overflow-hidden bg-slate-100 dark:bg-[#18181b] border border-slate-200/70 dark:border-zinc-800 flex items-center justify-center">
@@ -1922,17 +2077,47 @@ export default function App() {
                             ) : (
                               <Icons.Box size={36} className="text-zinc-400 opacity-60" />
                             )}
-                            <div className="absolute top-3 right-3 flex gap-1 bg-black/60 backdrop-blur-md p-1 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity" onClick={(e) => e.stopPropagation()}>
-                              <button onClick={() => { setSelectedPartForQuote({ ...part, calc }); setQuoteModalOpen(true); }} className="p-1.5 text-orange-400 hover:bg-white/10 rounded-lg" title="Gerar Orçamento">
-                                <Icons.Quote size={15} />
-                              </button>
-                              <button onClick={() => { setEditingPartId(part.id); setNewPart(part); setActiveTab('dashboard'); }} className="p-1.5 text-zinc-200 hover:bg-white/10 rounded-lg" title="Editar">
-                                <Icons.Pencil size={15} />
-                              </button>
-                              <button onClick={() => setDeleteModal({ isOpen: true, type: 'parts', id: part.id, title: part.name })} className="p-1.5 text-red-400 hover:bg-white/10 rounded-lg" title="Excluir">
-                                <Icons.Trash size={15} />
-                              </button>
-                            </div>
+
+                            {mergeMode ? (
+                              <div className="absolute top-3 left-3 right-3 flex items-center justify-between" onClick={(e) => e.stopPropagation()}>
+                                <button
+                                  type="button"
+                                  onClick={() => togglePartForMerge(part.id)}
+                                  className={`w-7 h-7 rounded-lg flex items-center justify-center font-bold shadow-lg transition-all ${
+                                    isSelectedForKit
+                                      ? "bg-orange-500 text-zinc-950"
+                                      : "bg-black/70 text-white border border-white/30"
+                                  }`}
+                                >
+                                  {isSelectedForKit ? <Icons.Check size={16} /> : ""}
+                                </button>
+
+                                {isSelectedForKit && (
+                                  <div className="flex items-center gap-1.5 bg-black/85 backdrop-blur-md px-2.5 py-1 rounded-xl border border-orange-500/50 shadow-lg">
+                                    <span className="text-[10px] font-bold text-orange-400 uppercase">Qtd:</span>
+                                    <input
+                                      type="number"
+                                      min="1"
+                                      value={kitQty}
+                                      onChange={e => updateMergePartQty(part.id, e.target.value)}
+                                      className="w-10 bg-zinc-900 text-white text-xs font-bold text-center rounded-md py-0.5 border border-zinc-700 focus:outline-none focus:border-orange-500"
+                                    />
+                                  </div>
+                                )}
+                              </div>
+                            ) : (
+                              <div className="absolute top-3 right-3 flex gap-1 bg-black/60 backdrop-blur-md p-1 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity" onClick={(e) => e.stopPropagation()}>
+                                <button onClick={() => { setSelectedPartForQuote({ ...part, calc }); setQuoteModalOpen(true); }} className="p-1.5 text-orange-400 hover:bg-white/10 rounded-lg" title="Gerar Orçamento">
+                                  <Icons.Quote size={15} />
+                                </button>
+                                <button onClick={() => { setEditingPartId(part.id); setNewPart(part); setActiveTab('dashboard'); }} className="p-1.5 text-zinc-200 hover:bg-white/10 rounded-lg" title="Editar">
+                                  <Icons.Pencil size={15} />
+                                </button>
+                                <button onClick={() => setDeleteModal({ isOpen: true, type: 'parts', id: part.id, title: part.name })} className="p-1.5 text-red-400 hover:bg-white/10 rounded-lg" title="Excluir">
+                                  <Icons.Trash size={15} />
+                                </button>
+                              </div>
+                            )}
                           </div>
 
                           <div>
@@ -1968,6 +2153,49 @@ export default function App() {
                   })}
                 </div>
               )}
+
+              {/* BARRA FLUTUANTE DE MESCLAGEM */}
+              {mergeMode && Object.keys(selectedForMerge).length > 0 && (() => {
+                const previewMerged = buildMergedPartObject();
+                const previewCalc = calculateCosts(previewMerged);
+                const selectedCount = Object.keys(selectedForMerge).length;
+
+                return (
+                  <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-3xl bg-zinc-900/95 backdrop-blur-xl border border-orange-500/50 rounded-2xl p-4 shadow-2xl flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div className="flex items-center gap-4">
+                      <div className="w-11 h-11 rounded-xl bg-orange-500 text-zinc-950 font-black flex items-center justify-center text-base shrink-0">
+                        {selectedCount}
+                      </div>
+                      <div>
+                        <span className="text-xs font-bold text-white block">
+                          {selectedCount === 1 ? "Selecione mais 1 projeto para mesclar" : `${selectedCount} projetos prontos para mesclar`}
+                        </span>
+                        <div className="flex flex-wrap items-center gap-3 text-[11px] text-zinc-400 mt-0.5">
+                          <span>Tempo Total: <strong className="text-zinc-200">{previewMerged.printTime}h</strong></span>
+                          <span>•</span>
+                          <span>Custo Kit: <strong className="text-orange-400">{formatCurrency(previewCalc.unitCost)}</strong></span>
+                          <span>•</span>
+                          <span>Varejo Sugerido: <strong className="text-emerald-400">{formatCurrency(previewCalc.retailPrice)}</strong></span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={selectedCount < 2}
+                      onClick={() => {
+                        const autoObj = buildMergedPartObject();
+                        setMergedKitName(autoObj.name);
+                        setMergedKitSku(autoObj.sku);
+                        setMergeModalOpen(true);
+                      }}
+                      className="w-full sm:w-auto px-5 py-2.5 bg-orange-500 hover:bg-orange-400 disabled:opacity-40 disabled:cursor-not-allowed text-zinc-950 rounded-xl text-xs font-extrabold shadow-lg transition-all shrink-0"
+                    >
+                      Mesclar e Calcular Kit →
+                    </button>
+                  </div>
+                );
+              })()}
             </div>
           )}
 
@@ -3109,6 +3337,83 @@ export default function App() {
           </div>
         </div>
       )}
+
+      {/* MODAL DE CONFIRMAÇÃO DE MESCLAGEM (KIT / COMBO) */}
+      {mergeModalOpen && (() => {
+        const previewObj = buildMergedPartObject(mergedKitName, mergedKitSku);
+        const previewCalc = calculateCosts(previewObj);
+
+        return (
+          <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+            <div className="bg-white dark:bg-[#121212] rounded-3xl border border-slate-200 dark:border-zinc-800 max-w-lg w-full p-6 shadow-2xl space-y-5">
+              <div className="flex items-center justify-between border-b border-slate-100 dark:border-zinc-800 pb-4">
+                <h3 className="font-bold text-base text-slate-900 dark:text-zinc-100 flex items-center gap-2">
+                  <Icons.Layers className="text-orange-500" /> Configurar Kit / Projeto Mesclado
+                </h3>
+                <button onClick={() => setMergeModalOpen(false)} className="text-zinc-400 hover:text-zinc-200"><Icons.Close size={18} /></button>
+              </div>
+
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-600 dark:text-zinc-400 uppercase tracking-wider mb-1.5">Nome do Kit / Combo *</label>
+                  <input
+                    type="text"
+                    value={mergedKitName}
+                    onChange={e => setMergedKitName(e.target.value)}
+                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#18181b] text-slate-900 dark:text-zinc-100 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-orange-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-600 dark:text-zinc-400 uppercase tracking-wider mb-1.5">SKU do Kit</label>
+                  <input
+                    type="text"
+                    value={mergedKitSku}
+                    onChange={e => setMergedKitSku(e.target.value)}
+                    className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#18181b] text-slate-900 dark:text-zinc-100 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-orange-500"
+                  />
+                </div>
+
+                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#18181b] border border-slate-200 dark:border-zinc-800 space-y-2 text-xs">
+                  <div className="flex justify-between">
+                    <span className="text-zinc-400">Tempo Total Somado:</span>
+                    <span className="font-bold text-zinc-200">{previewObj.printTime} h (Trabalho: {previewObj.extraLaborHours} h)</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-zinc-400">Total de Placas:</span>
+                    <span className="font-bold text-zinc-200">{previewObj.platesCount} placa(s)</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-zinc-400">Custo de Produção Total do Kit:</span>
+                    <span className="font-extrabold text-orange-400">{formatCurrency(previewCalc.unitCost)}</span>
+                  </div>
+                  <div className="flex justify-between pt-2 border-t border-zinc-800">
+                    <span className="text-zinc-400">Preço Varejo ({settings.retailMargin}%):</span>
+                    <span className="font-extrabold text-emerald-400">{formatCurrency(previewCalc.retailPrice)}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setMergeModalOpen(false)}
+                  className="flex-1 py-2.5 px-4 rounded-xl border border-zinc-800 text-xs font-semibold text-zinc-300"
+                >
+                  Voltar
+                </button>
+                <button
+                  type="button"
+                  onClick={handleConfirmMergeToEditor}
+                  className="flex-1 py-2.5 px-4 rounded-xl bg-orange-500 hover:bg-orange-400 text-zinc-950 text-xs font-extrabold shadow-lg"
+                >
+                  Abrir no Estúdio & Salvar
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* MODAL DE DETALHES DO PROJETO */}
       {viewPartModal && (
