@@ -206,6 +206,9 @@ export default function App() {
   const [newPart, setNewPart] = useState(createEmptyPart());
   const [editingPartId, setEditingPartId] = useState(null);
   const [openFilamentDropdownIdx, setOpenFilamentDropdownIdx] = useState(null);
+  const [filamentSearchQuery, setFilamentSearchQuery] = useState("");
+  const [filamentFilterType, setFilamentFilterType] = useState("ALL");
+  const [filamentFilterColor, setFilamentFilterColor] = useState("");
 
   const [newPrinter, setNewPrinter] = useState({ name: "", powerKw: "0.3" });
   const [editingPrinterId, setEditingPrinterId] = useState(null);
@@ -1385,12 +1388,37 @@ export default function App() {
                               const filColor = selectedFil ? (selectedFil.colorCode || '#f97316') : 'transparent';
                               const isDropdownOpen = openFilamentDropdownIdx === idx;
 
+                              // Filamentos filtrados pela busca, tipo e cor
+                              const availableTypes = [...new Set(filaments.map(f => f.type).filter(Boolean))];
+                              const availableColors = [...new Set(filaments.map(f => (f.colorCode || '#f97316').toLowerCase()))];
+
+                              const filteredFilaments = filaments.filter(f => {
+                                const q = filamentSearchQuery.toLowerCase().trim();
+                                const matchesQuery = !q || 
+                                  (f.name && f.name.toLowerCase().includes(q)) ||
+                                  (f.brand && f.brand.toLowerCase().includes(q)) ||
+                                  (f.type && f.type.toLowerCase().includes(q)) ||
+                                  (f.finish && f.finish.toLowerCase().includes(q));
+                                const matchesType = filamentFilterType === "ALL" || f.type === filamentFilterType;
+                                const matchesColor = !filamentFilterColor || (f.colorCode || '#f97316').toLowerCase() === filamentFilterColor;
+                                return matchesQuery && matchesType && matchesColor;
+                              });
+
                               return (
                                 <div key={idx} className="flex gap-2 items-center relative">
                                   <div className="relative flex-1">
                                     <button
                                       type="button"
-                                      onClick={() => setOpenFilamentDropdownIdx(isDropdownOpen ? null : idx)}
+                                      onClick={() => {
+                                        if (isDropdownOpen) {
+                                          setOpenFilamentDropdownIdx(null);
+                                        } else {
+                                          setFilamentSearchQuery("");
+                                          setFilamentFilterType("ALL");
+                                          setFilamentFilterColor("");
+                                          setOpenFilamentDropdownIdx(idx);
+                                        }
+                                      }}
                                       className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-[#18181b] text-xs font-medium focus:outline-none focus:ring-2 focus:ring-orange-500 flex items-center justify-between gap-2 text-left transition-all"
                                     >
                                       <div className="flex items-center gap-3 min-w-0">
@@ -1423,56 +1451,142 @@ export default function App() {
                                           className="fixed inset-0 z-30" 
                                           onClick={() => setOpenFilamentDropdownIdx(null)} 
                                         />
-                                        <div className="absolute z-40 left-0 right-0 mt-1.5 bg-white dark:bg-[#18181b] border border-slate-200 dark:border-zinc-700 rounded-2xl shadow-2xl max-h-60 overflow-y-auto p-1.5 space-y-1">
-                                          <button
-                                            type="button"
-                                            onClick={() => {
-                                              setNewPart(p => {
-                                                const list = [...p.usedFilaments];
-                                                list[idx].filamentId = "";
-                                                return { ...p, usedFilaments: list };
-                                              });
-                                              setOpenFilamentDropdownIdx(null);
-                                            }}
-                                            className="w-full text-left px-3 py-2 rounded-xl text-xs text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors"
-                                          >
-                                            Selecione o filamento...
-                                          </button>
-                                          {filaments.map(f => {
-                                            const fColor = f.colorCode || '#f97316';
-                                            const isSelected = uf.filamentId === f.id;
-                                            return (
-                                              <button
-                                                key={f.id}
-                                                type="button"
-                                                onClick={() => {
-                                                  setNewPart(p => {
-                                                    const list = [...p.usedFilaments];
-                                                    list[idx].filamentId = f.id;
-                                                    return { ...p, usedFilaments: list };
-                                                  });
-                                                  setOpenFilamentDropdownIdx(null);
-                                                }}
-                                                className={`w-full text-left px-3 py-2.5 rounded-xl flex items-center gap-3 transition-colors ${isSelected ? 'bg-orange-500/15 ring-1 ring-orange-500/50' : 'hover:bg-slate-100 dark:hover:bg-zinc-800'}`}
-                                              >
-                                                <span 
-                                                  className="w-6 h-6 rounded-full shrink-0 shadow-md inline-block" 
-                                                  style={{ 
-                                                    backgroundColor: fColor, 
-                                                    border: fColor.toLowerCase() === '#ffffff' ? '1px solid #cbd5e1' : 'none'
-                                                  }} 
-                                                />
-                                                <div className="min-w-0 flex-1">
-                                                  <span className="block text-sm font-bold truncate" style={{ color: fColor }}>
-                                                    {f.name}
-                                                  </span>
-                                                  <span className="block text-[11px] text-zinc-400 truncate">
-                                                    {f.brand} {f.type ? `• ${f.type}` : ''} • R$ {f.priceKg}/kg
-                                                  </span>
-                                                </div>
-                                              </button>
-                                            );
-                                          })}
+                                        <div className="absolute z-40 left-0 right-0 sm:min-w-[340px] mt-1.5 bg-white dark:bg-[#18181b] border border-slate-200 dark:border-zinc-700 rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+                                          {/* CABEÇALHO DE BUSCA E FILTROS */}
+                                          <div className="p-2.5 border-b border-slate-100 dark:border-zinc-800 space-y-2 bg-slate-50/70 dark:bg-[#141416]">
+                                            <div className="relative">
+                                              <div className="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-zinc-400">
+                                                <Icons.Search size={14} />
+                                              </div>
+                                              <input
+                                                type="text"
+                                                autoFocus
+                                                placeholder="Buscar por nome, marca, tipo ou acabamento..."
+                                                value={filamentSearchQuery}
+                                                onChange={e => setFilamentSearchQuery(e.target.value)}
+                                                className="w-full pl-8 pr-7 py-1.5 rounded-xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-[#1c1c1f] text-xs text-slate-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                                              />
+                                              {filamentSearchQuery && (
+                                                <button
+                                                  type="button"
+                                                  onClick={() => setFilamentSearchQuery("")}
+                                                  className="absolute inset-y-0 right-0 pr-2 flex items-center text-zinc-400 hover:text-zinc-200"
+                                                >
+                                                  <Icons.Close size={13} />
+                                                </button>
+                                              )}
+                                            </div>
+
+                                            {/* FILTRO RÁPIDO POR TIPO (PLA, PETG, ETC) */}
+                                            {availableTypes.length > 0 && (
+                                              <div className="flex items-center gap-1 overflow-x-auto pb-0.5">
+                                                <button
+                                                  type="button"
+                                                  onClick={() => setFilamentFilterType("ALL")}
+                                                  className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider shrink-0 transition-colors ${
+                                                    filamentFilterType === "ALL"
+                                                      ? "bg-orange-500 text-zinc-950"
+                                                      : "bg-slate-200/70 dark:bg-zinc-800 text-zinc-400 hover:text-zinc-200"
+                                                  }`}
+                                                >
+                                                  Todos
+                                                </button>
+                                                {availableTypes.map(t => (
+                                                  <button
+                                                    key={t}
+                                                    type="button"
+                                                    onClick={() => setFilamentFilterType(filamentFilterType === t ? "ALL" : t)}
+                                                    className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider shrink-0 transition-colors ${
+                                                      filamentFilterType === t
+                                                        ? "bg-orange-500 text-zinc-950"
+                                                        : "bg-slate-200/70 dark:bg-zinc-800 text-zinc-400 hover:text-zinc-200"
+                                                    }`}
+                                                  >
+                                                    {t}
+                                                  </button>
+                                                ))}
+                                              </div>
+                                            )}
+
+                                            {/* FILTRO RÁPIDO POR COR */}
+                                            {availableColors.length > 1 && (
+                                              <div className="flex items-center gap-1.5 overflow-x-auto py-0.5 px-0.5">
+                                                <span className="text-[9px] font-bold uppercase text-zinc-500 mr-0.5">Cor:</span>
+                                                {availableColors.map(cHex => {
+                                                  const isColorActive = filamentFilterColor === cHex;
+                                                  return (
+                                                    <button
+                                                      key={cHex}
+                                                      type="button"
+                                                      onClick={() => setFilamentFilterColor(isColorActive ? "" : cHex)}
+                                                      className={`w-4 h-4 rounded-full shrink-0 transition-transform ${
+                                                        isColorActive ? "ring-2 ring-orange-500 scale-125" : "opacity-80 hover:opacity-100 hover:scale-110"
+                                                      }`}
+                                                      style={{
+                                                        backgroundColor: cHex,
+                                                        border: cHex === '#ffffff' ? '1px solid #cbd5e1' : 'none'
+                                                      }}
+                                                      title="Filtrar por esta cor"
+                                                    />
+                                                  );
+                                                })}
+                                                {filamentFilterColor && (
+                                                  <button
+                                                    type="button"
+                                                    onClick={() => setFilamentFilterColor("")}
+                                                    className="text-[10px] text-orange-400 hover:underline ml-1 font-semibold"
+                                                  >
+                                                    Limpar
+                                                  </button>
+                                                )}
+                                              </div>
+                                            )}
+                                          </div>
+
+                                          {/* LISTA DE RESULTADOS */}
+                                          <div className="max-h-60 overflow-y-auto p-1.5 space-y-1">
+                                            {filteredFilaments.length === 0 ? (
+                                              <div className="py-6 px-3 text-center text-xs text-zinc-500">
+                                                Nenhum filamento encontrado com esses filtros.
+                                              </div>
+                                            ) : (
+                                              filteredFilaments.map(f => {
+                                                const fColor = f.colorCode || '#f97316';
+                                                const isSelected = uf.filamentId === f.id;
+                                                return (
+                                                  <button
+                                                    key={f.id}
+                                                    type="button"
+                                                    onClick={() => {
+                                                      setNewPart(p => {
+                                                        const list = [...p.usedFilaments];
+                                                        list[idx].filamentId = f.id;
+                                                        return { ...p, usedFilaments: list };
+                                                      });
+                                                      setOpenFilamentDropdownIdx(null);
+                                                    }}
+                                                    className={`w-full text-left px-3 py-2.5 rounded-xl flex items-center gap-3 transition-colors ${isSelected ? 'bg-orange-500/15 ring-1 ring-orange-500/50' : 'hover:bg-slate-100 dark:hover:bg-zinc-800'}`}
+                                                  >
+                                                    <span 
+                                                      className="w-6 h-6 rounded-full shrink-0 shadow-md inline-block" 
+                                                      style={{ 
+                                                        backgroundColor: fColor, 
+                                                        border: fColor.toLowerCase() === '#ffffff' ? '1px solid #cbd5e1' : 'none'
+                                                      }} 
+                                                    />
+                                                    <div className="min-w-0 flex-1">
+                                                      <span className="block text-sm font-bold truncate" style={{ color: fColor }}>
+                                                        {f.name}
+                                                      </span>
+                                                      <span className="block text-[11px] text-zinc-400 truncate">
+                                                        {f.brand} {f.type ? `• ${f.type}` : ''} {f.finish ? `• ${f.finish}` : ''} • R$ {f.priceKg}/kg
+                                                      </span>
+                                                    </div>
+                                                  </button>
+                                                );
+                                              })
+                                            )}
+                                          </div>
                                         </div>
                                       </>
                                     )}
