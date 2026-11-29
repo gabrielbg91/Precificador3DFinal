@@ -1172,34 +1172,49 @@ export default function App() {
           {sidebarCollapsed && (
             <label className="relative group cursor-pointer mx-auto" title="Clique para alterar a logo da empresa">
               {settings.companyLogo ? (
-                <div className="w-12 h-12 rounded-2xl overflow-hidden border border-slate-200 dark:border-zinc-700 bg-slate-100 dark:bg-zinc-800 flex items-center justify-center shrink-0 shadow-md">
+                <div className="w-11 h-11 rounded-2xl overflow-hidden border border-slate-200 dark:border-zinc-700 bg-slate-100 dark:bg-zinc-800 flex items-center justify-center shadow-md">
                   <img src={settings.companyLogo} alt="Logo" className="w-full h-full object-cover" />
                 </div>
               ) : (
-                <div className="w-12 h-12 bg-orange-500 text-white rounded-2xl flex items-center justify-center shadow-lg shadow-orange-500/20">
-                  <Icons.Cpu size={26} />
+                <div className="w-11 h-11 bg-orange-500 text-white rounded-2xl flex items-center justify-center shadow-lg shadow-orange-500/20">
+                  <Icons.Cpu size={24} />
                 </div>
               )}
               <input type="file" accept="image/*" onChange={handleLogoUpload} className="hidden" />
             </label>
           )}
-          <button 
-            onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-            className="p-2 rounded-xl text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className={`transform transition-transform ${sidebarCollapsed ? 'rotate-180' : ''}`}><polyline points="15 18 9 12 15 6"/></svg>
-          </button>
+          {!sidebarCollapsed && (
+            <button
+              type="button"
+              onClick={() => setSidebarCollapsed(true)}
+              className="p-2 rounded-xl text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/60 transition-colors"
+              title="Recolher menu"
+            >
+              <Icons.Close size={16} />
+            </button>
+          )}
         </div>
 
-        <nav className="p-5 space-y-2.5 flex-1">
+        {sidebarCollapsed && (
+          <button
+            type="button"
+            onClick={() => setSidebarCollapsed(false)}
+            className="mx-auto mt-3 p-2 rounded-xl text-zinc-400 hover:text-orange-400 hover:bg-zinc-800/60 transition-colors text-xs font-bold"
+            title="Expandir menu"
+          >
+            »
+          </button>
+        )}
+
+        <nav className="p-5 space-y-2 flex-1">
           {[
-            { id: 'dashboard', label: 'Projetos & Precificação', icon: Icons.Dashboard },
-            { id: 'catalog', label: 'Catálogo de Peças', icon: Icons.FileText },
-            { id: 'marketplaces', label: 'Marketplaces (ML/Shopee)', icon: Icons.Store },
-            { id: 'printers', label: 'Impressoras', icon: Icons.Printer },
-            { id: 'filaments', label: 'Filamentos', icon: Icons.Layers },
-            { id: 'components', label: 'Almoxarifado', icon: Icons.Box },
-            { id: 'settings', label: 'Configurações', icon: Icons.Settings },
+            { id: 'dashboard', label: 'Projetos & Precificação', icon: Icons.Dashboard, accent: '#f97316' },
+            { id: 'catalog', label: 'Catálogo de Peças', icon: Icons.FileText, accent: '#3b82f6' },
+            { id: 'marketplaces', label: 'Marketplaces (ML/Shopee)', icon: Icons.Store, accent: '#10b981' },
+            { id: 'printers', label: 'Impressoras', icon: Icons.Printer, accent: '#a855f7' },
+            { id: 'filaments', label: 'Filamentos', icon: Icons.Layers, accent: '#ec4899' },
+            { id: 'components', label: 'Almoxarifado', icon: Icons.Box, accent: '#eab308' },
+            { id: 'settings', label: 'Configurações', icon: Icons.Settings, accent: '#06b6d4' },
           ].map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
@@ -1207,14 +1222,35 @@ export default function App() {
               <button
                 key={item.id}
                 onClick={() => setActiveTab(item.id)}
-                className={`w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl font-bold text-sm transition-all ${
+                className={`relative w-full flex items-center gap-4 px-4 py-3.5 rounded-2xl font-bold text-sm transition-all overflow-hidden group ${
                   isActive 
-                    ? 'bg-orange-500 text-zinc-950 shadow-lg shadow-orange-500/25 scale-[1.02]' 
-                    : 'text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800/70 hover:text-slate-900 dark:hover:text-zinc-200'
+                    ? 'bg-slate-100/90 dark:bg-zinc-800/90 text-slate-900 dark:text-white shadow-sm' 
+                    : 'text-slate-600 dark:text-zinc-400 hover:bg-slate-100/60 dark:hover:bg-zinc-800/40 hover:text-slate-900 dark:hover:text-zinc-200'
                 }`}
                 title={sidebarCollapsed ? item.label : ''}
               >
-                <Icon size={22} className="shrink-0" />
+                {/* Barra indicadora lateral esquerda com a cor de destaque */}
+                <span 
+                  className={`absolute left-0 top-1/2 -translate-y-1/2 w-1.5 rounded-r-full transition-all duration-300 ${
+                    isActive ? 'h-8 opacity-100' : 'h-0 opacity-0 group-hover:h-4 group-hover:opacity-60'
+                  }`}
+                  style={{ 
+                    backgroundColor: item.accent,
+                    boxShadow: isActive ? `0 0 12px ${item.accent}` : 'none'
+                  }}
+                />
+
+                {/* Ícone com a cor correspondente quando ativo */}
+                <div 
+                  className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-colors"
+                  style={{ 
+                    backgroundColor: isActive ? `${item.accent}20` : 'transparent',
+                    color: isActive ? item.accent : 'currentColor'
+                  }}
+                >
+                  <Icon size={20} />
+                </div>
+
                 {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
               </button>
             );
@@ -2149,18 +2185,43 @@ export default function App() {
                       </div>
 
                       {mpPricingMode === 'margin' ? (
-                        <div>
-                          <label className="block text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-1">Margem Líquida Desejada (%)</label>
-                          <input
-                            type="number"
-                            value={mpDesiredMargin}
-                            onChange={e => setMpDesiredMargin(e.target.value)}
-                            className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#18181b] text-sm font-bold text-slate-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-orange-500"
-                          />
+                        <div className="space-y-2 pt-1">
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-bold text-slate-700 dark:text-zinc-200">Margem Líquida</span>
+                            <span className={`text-xs font-extrabold ${
+                              parseNum(mpDesiredMargin) >= 35
+                                ? 'text-emerald-400'
+                                : parseNum(mpDesiredMargin) >= 20
+                                ? 'text-amber-400'
+                                : 'text-red-400'
+                            }`}>
+                              {mpDesiredMargin}%
+                            </span>
+                          </div>
+                          {(() => {
+                            const minVal = 5;
+                            const maxVal = 80;
+                            const currentVal = Math.min(maxVal, Math.max(minVal, parseNum(mpDesiredMargin)));
+                            const fillPct = ((currentVal - minVal) / (maxVal - minVal)) * 100;
+                            return (
+                              <input
+                                type="range"
+                                min={minVal}
+                                max={maxVal}
+                                step="1"
+                                value={mpDesiredMargin}
+                                onChange={e => setMpDesiredMargin(e.target.value)}
+                                style={{
+                                  background: `linear-gradient(to right, #f97316 0%, #f97316 ${fillPct}%, ${darkMode ? '#27272a' : '#e2e8f0'} ${fillPct}%, ${darkMode ? '#27272a' : '#e2e8f0'} 100%)`
+                                }}
+                                className="w-full h-2 rounded-lg appearance-none cursor-pointer accent-orange-500 border border-slate-300/60 dark:border-zinc-700/80"
+                              />
+                            );
+                          })()}
                         </div>
                       ) : (
                         <div>
-                          <label className="block text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-1">Preço Alvo Concorrente</label>
+                          <label className="block text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-1">Preço Alvo Concorrente (R$)</label>
                           <input
                             type="text"
                             value={mpTargetPrice}
@@ -2230,21 +2291,21 @@ export default function App() {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
                   {scenarios.map(sc => {
                     const isBest = bestOption && bestOption.id === sc.id;
+                    const isSelectedCard = chosenScenario && chosenScenario.id === sc.id;
                     const isLoss = sc.netProfit < 0;
                     const isHealthy = sc.realMargin >= 30 && !isLoss;
                     const isLowMargin = !isLoss && sc.realMargin < 30;
 
-                    // Define cores e badges do card conforme o desempenho financeiro
-                    let cardBorder = 'border-slate-200/80 dark:border-zinc-800';
+                    // Define cores e badges do card conforme o desempenho financeiro e seleção ativa
+                    let cardBorder = 'border-slate-200/80 dark:border-zinc-800 hover:border-zinc-600';
                     let innerBoxClass = 'bg-slate-50 dark:bg-[#17171a] border-slate-200 dark:border-zinc-800';
                     let profitTextClass = 'text-emerald-400';
                     let topPill = null;
 
                     if (isHealthy) {
                       if (isBest) {
-                        cardBorder = 'border-emerald-500/80 shadow-lg shadow-emerald-950/20';
                         topPill = (
-                          <span className="absolute -top-3 right-5 px-3 py-1 rounded-full bg-emerald-500 text-zinc-950 text-[10px] font-black uppercase tracking-wider shadow">
+                          <span className="px-3 py-1 rounded-full bg-emerald-500 text-zinc-950 text-[10px] font-black uppercase tracking-wider shadow">
                             ★ LUCRO SAUDÁVEL (≥30%)
                           </span>
                         );
@@ -2252,27 +2313,37 @@ export default function App() {
                       innerBoxClass = 'bg-emerald-950/25 border-emerald-800/50';
                       profitTextClass = 'text-emerald-400';
                     } else if (isLowMargin) {
-                      cardBorder = isBest ? 'border-amber-500/80' : 'border-amber-500/35';
                       innerBoxClass = 'bg-amber-950/25 border-amber-700/40';
                       profitTextClass = 'text-amber-400';
                       if (isBest) {
                         topPill = (
-                          <span className="absolute -top-3 right-5 px-3 py-1 rounded-full bg-amber-500 text-zinc-950 text-[10px] font-black uppercase tracking-wider shadow">
+                          <span className="px-3 py-1 rounded-full bg-amber-500 text-zinc-950 text-[10px] font-black uppercase tracking-wider shadow">
                             ★ MARGEM BAIXA (&lt;30%)
                           </span>
                         );
                       }
                     } else if (isLoss) {
-                      cardBorder = isBest ? 'border-orange-500/80' : 'border-red-900/60';
                       innerBoxClass = isBest ? 'bg-[#17171a] border-zinc-800' : 'bg-red-950/25 border-red-900/50';
                       profitTextClass = isBest ? 'text-emerald-400' : 'text-red-400';
                       if (isBest) {
                         topPill = (
-                          <span className="absolute -top-3 right-5 px-3 py-1 rounded-full bg-orange-500 text-zinc-950 text-[10px] font-black uppercase tracking-wider shadow">
+                          <span className="px-3 py-1 rounded-full bg-orange-500 text-zinc-950 text-[10px] font-black uppercase tracking-wider shadow">
                             ★ MAIS COMPETITIVO
                           </span>
                         );
                       }
+                    }
+
+                    if (isSelectedCard) {
+                      cardBorder = 'border-orange-500 ring-2 ring-orange-500/40 bg-orange-500/[0.03] dark:bg-orange-500/[0.04] shadow-xl shadow-orange-500/10 scale-[1.01]';
+                    } else if (isBest) {
+                      cardBorder = isHealthy
+                        ? 'border-emerald-500/60'
+                        : isLowMargin
+                        ? 'border-amber-500/60'
+                        : 'border-orange-500/50';
+                    } else if (isLoss) {
+                      cardBorder = 'border-red-900/60';
                     }
 
                     return (
@@ -2281,14 +2352,35 @@ export default function App() {
                         onClick={() => setSelectedMarketplaceOverrideId(sc.id)}
                         className={`relative bg-white dark:bg-[#121212] rounded-2xl border p-6 space-y-5 cursor-pointer transition-all flex flex-col justify-between ${cardBorder}`}
                       >
-                        {topPill}
+                        <div className="absolute -top-3 right-4 left-4 flex items-center justify-between gap-2 pointer-events-none">
+                          <div>
+                            {isSelectedCard && (
+                              <span className="px-2.5 py-1 rounded-full bg-orange-500 text-zinc-950 text-[10px] font-black uppercase tracking-wider shadow inline-flex items-center gap-1">
+                                <Icons.Check size={11} /> SELECIONADO
+                              </span>
+                            )}
+                          </div>
+                          <div>{topPill}</div>
+                        </div>
 
                         <div className="space-y-4">
-                          <div>
-                            <span className="text-[10px] font-extrabold uppercase tracking-wider text-zinc-400 block">
-                              {sc.channel}
-                            </span>
-                            <h3 className="font-extrabold text-lg text-slate-900 dark:text-white mt-0.5">{sc.offerType}</h3>
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <span className="text-[10px] font-extrabold uppercase tracking-wider text-zinc-400 block">
+                                {sc.channel}
+                              </span>
+                              <h3 className="font-extrabold text-lg text-slate-900 dark:text-white mt-0.5">{sc.offerType}</h3>
+                            </div>
+                            <div
+                              className={`w-6 h-6 rounded-full flex items-center justify-center border-2 transition-all shrink-0 mt-0.5 ${
+                                isSelectedCard
+                                  ? 'bg-orange-500 border-orange-500 text-zinc-950 shadow-sm'
+                                  : 'border-slate-300 dark:border-zinc-700 text-transparent'
+                              }`}
+                              title={isSelectedCard ? "Cenário selecionado" : "Clique para selecionar este cenário"}
+                            >
+                              <Icons.Check size={13} />
+                            </div>
                           </div>
 
                           <div className={`p-4 rounded-xl border ${innerBoxClass}`}>
