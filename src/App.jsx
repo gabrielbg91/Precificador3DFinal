@@ -42,6 +42,9 @@ const Icons = {
   Store: (props) => <svg xmlns="http://www.w3.org/2000/svg" width={props.size || 20} height={props.size || 20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2v0a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12v0a2 2 0 0 1-2-2V7"/></svg>,
   TrendingUp: (props) => <svg xmlns="http://www.w3.org/2000/svg" width={props.size || 18} height={props.size || 18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>,
   AlertCircle: (props) => <svg xmlns="http://www.w3.org/2000/svg" width={props.size || 18} height={props.size || 18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>,
+  DollarSign: (props) => <svg xmlns="http://www.w3.org/2000/svg" width={props.size || 20} height={props.size || 20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" {...props}><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>,
+  BarChart: (props) => <svg xmlns="http://www.w3.org/2000/svg" width={props.size || 20} height={props.size || 20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" {...props}><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>,
+  Calendar: (props) => <svg xmlns="http://www.w3.org/2000/svg" width={props.size || 16} height={props.size || 16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" {...props}><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>,
   Google: (props) => <svg xmlns="http://www.w3.org/2000/svg" width={props.size || 18} height={props.size || 18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
 };
 
@@ -224,6 +227,38 @@ export default function App() {
       return [];
     }
   });
+
+  const [sales, setSales] = useState(() => {
+    try {
+      const saved = localStorage.getItem(APP_ID + '_sales');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  // ESTADOS DA PÁGINA DE VENDAS & ANALYTICS
+  const getTodayISO = () => new Date().toISOString().split('T')[0];
+  const getDaysAgoISO = (days) => {
+    const d = new Date();
+    d.setDate(d.getDate() - days);
+    return d.toISOString().split('T')[0];
+  };
+
+  const [newSale, setNewSale] = useState({
+    partId: "",
+    quantity: 1,
+    channel: "Particular",
+    saleValue: "",
+    saleDate: getTodayISO(),
+    notes: ""
+  });
+  const [editingSaleId, setEditingSaleId] = useState(null);
+  const [salesFilterStart, setSalesFilterStart] = useState(() => getDaysAgoISO(29));
+  const [salesFilterEnd, setSalesFilterEnd] = useState(() => getTodayISO());
+  const [salesFilterPartId, setSalesFilterPartId] = useState("ALL");
+  const [salesFilterChannel, setSalesFilterChannel] = useState("ALL");
+  const [salesChartMetric, setSalesChartMetric] = useState("revenue"); // 'revenue' | 'profit' | 'units'
 
   const [newPart, setNewPart] = useState(createEmptyPart());
   const [editingPartId, setEditingPartId] = useState(null);
@@ -413,7 +448,15 @@ export default function App() {
       }
     }, (err) => console.warn("Firestore notice (parts):", err.message));
 
-    return () => { unsubS(); unsubP(); unsubF(); unsubC(); unsubParts(); };
+    const unsubSales = onSnapshot(collection(db, ...path, 'sales'), (s) => {
+      if (!s.empty) {
+        const list = s.docs.map(d => ({ id: d.id, ...d.data() }));
+        setSales(list);
+        localStorage.setItem(APP_ID + '_sales', JSON.stringify(list));
+      }
+    }, (err) => console.warn("Firestore notice (sales):", err.message));
+
+    return () => { unsubS(); unsubP(); unsubF(); unsubC(); unsubParts(); unsubSales(); };
   }, [user]);
 
   const saveToDb = async (coll, id, data) => {
@@ -423,6 +466,13 @@ export default function App() {
         const exists = prev.some(p => p.id === docId);
         const updated = exists ? prev.map(p => p.id === docId ? { ...data, id: docId } : p) : [{ ...data, id: docId }, ...prev];
         localStorage.setItem(APP_ID + '_parts', JSON.stringify(updated));
+        return updated;
+      });
+    } else if (coll === 'sales') {
+      setSales(prev => {
+        const exists = prev.some(s => s.id === docId);
+        const updated = exists ? prev.map(s => s.id === docId ? { ...data, id: docId } : s) : [{ ...data, id: docId }, ...prev];
+        localStorage.setItem(APP_ID + '_sales', JSON.stringify(updated));
         return updated;
       });
     } else if (coll === 'printers') {
@@ -479,6 +529,12 @@ export default function App() {
       setComponents(prev => {
         const updated = prev.filter(c => c.id !== id);
         localStorage.setItem(APP_ID + '_components', JSON.stringify(updated));
+        return updated;
+      });
+    } else if (coll === 'sales') {
+      setSales(prev => {
+        const updated = prev.filter(s => s.id !== id);
+        localStorage.setItem(APP_ID + '_sales', JSON.stringify(updated));
         return updated;
       });
     }
@@ -1058,6 +1114,95 @@ export default function App() {
     setActiveTab('dashboard');
   };
 
+  // CÁLCULO DE TAXAS E LUCRO REAL DE UMA VENDA
+  const calculateSaleMetrics = useMemo(() => {
+    return (saleItem) => {
+      const partObj = parts.find(p => p.id === saleItem.partId);
+      const unitProdCost = partObj ? calculateCosts(partObj).unitCost : parseNum(saleItem.unitCostSnapshot || 0);
+      const qty = Math.max(1, parseInt(saleItem.quantity, 10) || 1);
+      const totalProdCost = unitProdCost * qty;
+      const grossValue = parseNum(saleItem.saleValue);
+      const unitSalePrice = grossValue / qty;
+      const ch = saleItem.channel || "Particular";
+
+      let totalFees = 0;
+      if (ch === "Mercado Livre (Clássico)" || ch === "Mercado Livre") {
+        const comm = parseNum(settings.mlClassicRate) / 100;
+        const fixedPerUnit = unitSalePrice < 79 ? parseNum(settings.mlUnder79FixedFee) : parseNum(settings.mlFreeShippingCost);
+        totalFees = (grossValue * comm) + (fixedPerUnit * qty);
+      } else if (ch === "Mercado Livre (Premium)") {
+        const comm = parseNum(settings.mlPremiumRate) / 100;
+        const fixedPerUnit = unitSalePrice < 79 ? parseNum(settings.mlUnder79FixedFee) : parseNum(settings.mlFreeShippingCost);
+        totalFees = (grossValue * comm) + (fixedPerUnit * qty);
+      } else if (ch === "Shopee") {
+        const cpfExtra = settings.shopeeAccountType === "CPF" ? 3.00 : 0;
+        const campaignExtra = settings.shopeeCampaignExtra ? 0.025 : 0;
+        let rate = 0.20 + campaignExtra;
+        let fixPerUnit = 4.50 + cpfExtra;
+        if (unitSalePrice > 199.99) {
+          rate = 0.14 + campaignExtra;
+          fixPerUnit = 26.00 + cpfExtra;
+        } else if (unitSalePrice > 99.99) {
+          rate = 0.14 + campaignExtra;
+          fixPerUnit = 20.00 + cpfExtra;
+        } else if (unitSalePrice > 79.99) {
+          rate = 0.14 + campaignExtra;
+          fixPerUnit = 16.00 + cpfExtra;
+        }
+        totalFees = (grossValue * rate) + (fixPerUnit * qty);
+      }
+
+      const netProfit = grossValue - totalFees - totalProdCost;
+      const marginPct = grossValue > 0 ? (netProfit / grossValue) * 100 : 0;
+
+      return {
+        partName: partObj ? partObj.name : (saleItem.partNameSnapshot || "Peça Removida"),
+        partSku: partObj ? partObj.sku : (saleItem.partSkuSnapshot || ""),
+        partImage: partObj ? partObj.imageUrl : "",
+        unitProdCost,
+        totalProdCost,
+        grossValue,
+        totalFees,
+        netProfit,
+        marginPct,
+        qty
+      };
+    };
+  }, [parts, calculateCosts, settings]);
+
+  const handleSaveSale = async (e) => {
+    e.preventDefault();
+    if (!newSale.partId || parseNum(newSale.saleValue) <= 0) return;
+
+    const partObj = parts.find(p => p.id === newSale.partId);
+    const unitCostSnapshot = partObj ? calculateCosts(partObj).unitCost : 0;
+    const saleId = editingSaleId || Date.now().toString();
+
+    const payload = {
+      partId: newSale.partId,
+      partNameSnapshot: partObj ? partObj.name : "Peça",
+      partSkuSnapshot: partObj ? (partObj.sku || "") : "",
+      unitCostSnapshot,
+      quantity: Math.max(1, parseInt(newSale.quantity, 10) || 1),
+      channel: newSale.channel,
+      saleValue: parseNum(newSale.saleValue),
+      saleDate: newSale.saleDate || getTodayISO(),
+      notes: newSale.notes || "",
+      updatedAt: Date.now()
+    };
+
+    await saveToDb('sales', saleId, payload);
+    setEditingSaleId(null);
+    setNewSale({
+      partId: "",
+      quantity: 1,
+      channel: "Particular",
+      saleValue: "",
+      saleDate: getTodayISO(),
+      notes: ""
+    });
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-slate-50 dark:bg-[#0b0f17] flex items-center justify-center">
@@ -1219,6 +1364,7 @@ export default function App() {
         <nav className="p-5 space-y-2 flex-1">
           {[
             { id: 'dashboard', label: 'Projetos & Precificação', icon: Icons.Dashboard, accent: '#f97316' },
+            { id: 'sales', label: 'Vendas & Analytics', icon: Icons.DollarSign, accent: '#22c55e' },
             { id: 'catalog', label: 'Catálogo de Peças', icon: Icons.FileText, accent: '#3b82f6' },
             { id: 'marketplaces', label: 'Marketplaces (ML/Shopee)', icon: Icons.Store, accent: '#10b981' },
             { id: 'printers', label: 'Impressoras', icon: Icons.Printer, accent: '#a855f7' },
@@ -1905,6 +2051,675 @@ export default function App() {
                   </div>
                 </div>
               </>
+            );
+          })()}
+
+          {/* TELA: VENDAS & DASHBOARD ANALÍTICO */}
+          {activeTab === 'sales' && (() => {
+            const startD = new Date((salesFilterStart || getDaysAgoISO(29)) + 'T00:00:00');
+            const endD = new Date((salesFilterEnd || getTodayISO()) + 'T23:59:59');
+            const diffDays = Math.max(1, Math.round((endD - startD) / (1000 * 60 * 60 * 24)));
+
+            // Período anterior equivalente para comparação
+            const prevEndD = new Date(startD.getTime() - 1000);
+            const prevStartD = new Date(prevEndD.getTime() - (diffDays * 24 * 60 * 60 * 1000) + 1000);
+            const prevStartStr = prevStartD.toISOString().split('T')[0];
+            const prevEndStr = prevEndD.toISOString().split('T')[0];
+
+            const matchFilters = (s, rangeStart, rangeEnd) => {
+              if (s.saleDate < rangeStart || s.saleDate > rangeEnd) return false;
+              if (salesFilterPartId !== "ALL" && s.partId !== salesFilterPartId) return false;
+              if (salesFilterChannel !== "ALL") {
+                if (salesFilterChannel === "Mercado Livre") {
+                  if (!s.channel.startsWith("Mercado Livre")) return false;
+                } else if (s.channel !== salesFilterChannel) {
+                  return false;
+                }
+              }
+              return true;
+            };
+
+            const currentSales = sales
+              .filter(s => matchFilters(s, salesFilterStart, salesFilterEnd))
+              .map(s => ({ ...s, metrics: calculateSaleMetrics(s) }))
+              .sort((a, b) => b.saleDate.localeCompare(a.saleDate));
+
+            const previousSales = sales
+              .filter(s => matchFilters(s, prevStartStr, prevEndStr))
+              .map(s => ({ ...s, metrics: calculateSaleMetrics(s) }));
+
+            const sumStats = (list) => list.reduce((acc, item) => ({
+              revenue: acc.revenue + item.metrics.grossValue,
+              profit: acc.profit + item.metrics.netProfit,
+              units: acc.units + item.metrics.qty,
+              fees: acc.fees + item.metrics.totalFees,
+              cost: acc.cost + item.metrics.totalProdCost,
+              orders: acc.orders + 1
+            }), { revenue: 0, profit: 0, units: 0, fees: 0, cost: 0, orders: 0 });
+
+            const currStats = sumStats(currentSales);
+            const prevStats = sumStats(previousSales);
+
+            const calcDeltaPct = (curr, prev) => {
+              if (prev === 0) return curr > 0 ? 100 : 0;
+              return ((curr - prev) / Math.abs(prev)) * 100;
+            };
+
+            const revDelta = calcDeltaPct(currStats.revenue, prevStats.revenue);
+            const profDelta = calcDeltaPct(currStats.profit, prevStats.profit);
+            const unitDelta = calcDeltaPct(currStats.units, prevStats.units);
+            const avgTicket = currStats.units > 0 ? currStats.revenue / currStats.units : 0;
+
+            // Série diária comparativa (Período Atual vs Período Anterior alinhado por índice de dia)
+            const timelineBuckets = [];
+            const maxBuckets = Math.min(diffDays, 31);
+            const stepDays = Math.max(1, Math.ceil(diffDays / maxBuckets));
+
+            for (let i = 0; i < diffDays; i += stepDays) {
+              const bucketStart = new Date(startD);
+              bucketStart.setDate(startD.getDate() + i);
+              const bucketEnd = new Date(bucketStart);
+              bucketEnd.setDate(bucketStart.getDate() + stepDays - 1);
+              if (bucketEnd > endD) bucketEnd.setTime(endD.getTime());
+
+              const bStartStr = bucketStart.toISOString().split('T')[0];
+              const bEndStr = bucketEnd.toISOString().split('T')[0];
+
+              const prevBStart = new Date(prevStartD);
+              prevBStart.setDate(prevStartD.getDate() + i);
+              const prevBEnd = new Date(prevBStart);
+              prevBEnd.setDate(prevBStart.getDate() + stepDays - 1);
+
+              const pStartStr = prevBStart.toISOString().split('T')[0];
+              const pEndStr = prevBEnd.toISOString().split('T')[0];
+
+              const currBucketVal = currentSales
+                .filter(s => s.saleDate >= bStartStr && s.saleDate <= bEndStr)
+                .reduce((sum, s) => sum + (salesChartMetric === 'revenue' ? s.metrics.grossValue : salesChartMetric === 'profit' ? s.metrics.netProfit : s.metrics.qty), 0);
+
+              const prevBucketVal = previousSales
+                .filter(s => s.saleDate >= pStartStr && s.saleDate <= pEndStr)
+                .reduce((sum, s) => sum + (salesChartMetric === 'revenue' ? s.metrics.grossValue : salesChartMetric === 'profit' ? s.metrics.netProfit : s.metrics.qty), 0);
+
+              const label = `${String(bucketStart.getDate()).padStart(2, '0')}/${String(bucketStart.getMonth() + 1).padStart(2, '0')}`;
+              timelineBuckets.push({ label, curr: currBucketVal, prev: prevBucketVal });
+            }
+
+            const maxChartVal = Math.max(1, ...timelineBuckets.flatMap(b => [b.curr, b.prev]));
+
+            // Agrupamento por Canal de Venda
+            const channelGroups = [
+              { key: 'Particular', label: 'Particular / Direto', color: '#f97316', match: (c) => c === 'Particular' },
+              { key: 'Mercado Livre', label: 'Mercado Livre', color: '#eab308', match: (c) => c.startsWith('Mercado Livre') },
+              { key: 'Shopee', label: 'Shopee', color: '#ef4444', match: (c) => c === 'Shopee' }
+            ].map(g => {
+              const items = currentSales.filter(s => g.match(s.channel));
+              const st = sumStats(items);
+              return { ...g, ...st };
+            });
+
+            // Ranking de Peças mais vendidas no período
+            const partRankingMap = {};
+            currentSales.forEach(s => {
+              const key = s.partId || s.metrics.partName;
+              if (!partRankingMap[key]) {
+                partRankingMap[key] = {
+                  name: s.metrics.partName,
+                  sku: s.metrics.partSku,
+                  revenue: 0,
+                  profit: 0,
+                  units: 0
+                };
+              }
+              partRankingMap[key].revenue += s.metrics.grossValue;
+              partRankingMap[key].profit += s.metrics.netProfit;
+              partRankingMap[key].units += s.metrics.qty;
+            });
+
+            const partRanking = Object.values(partRankingMap)
+              .sort((a, b) => b[salesChartMetric] - a[salesChartMetric])
+              .slice(0, 6);
+            const maxPartVal = Math.max(1, ...partRanking.map(p => p[salesChartMetric]));
+
+            // Prévia em tempo real do formulário de nova venda
+            const previewSaleMetrics = newSale.partId && parseNum(newSale.saleValue) > 0
+              ? calculateSaleMetrics(newSale)
+              : null;
+
+            return (
+              <div className="space-y-8 pb-12">
+                {/* CABEÇALHO */}
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div>
+                    <span className="text-[11px] font-bold uppercase tracking-widest text-emerald-500 block mb-1">Faturamento & Inteligência</span>
+                    <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-zinc-50">Vendas & Dashboard Analítico</h2>
+                    <p className="text-sm text-slate-500 dark:text-zinc-400 mt-1">Registre suas vendas e acompanhe o lucro líquido real por canal, período e produto.</p>
+                  </div>
+                </div>
+
+                {/* FORMULÁRIO DE REGISTRO DE VENDA */}
+                <div className="bg-white dark:bg-[#121212] rounded-2xl border border-slate-200/80 dark:border-zinc-800 p-6 shadow-sm">
+                  <div className="flex items-center justify-between mb-5 pb-3 border-b border-slate-100 dark:border-zinc-800">
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-zinc-100 flex items-center gap-2">
+                      <span className="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+                        <Icons.Plus size={16} />
+                      </span>
+                      {editingSaleId ? "Editar Venda Registrada" : "Lançar Nova Venda"}
+                    </h3>
+                    {editingSaleId && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingSaleId(null);
+                          setNewSale({ partId: "", quantity: 1, channel: "Particular", saleValue: "", saleDate: getTodayISO(), notes: "" });
+                        }}
+                        className="text-xs font-bold text-orange-400 hover:underline"
+                      >
+                        Cancelar Edição
+                      </button>
+                    )}
+                  </div>
+
+                  <form onSubmit={handleSaveSale} className="space-y-4">
+                    <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+                      <div className="md:col-span-4">
+                        <label className="block text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase tracking-wider mb-1.5">Peça / Projeto Vendido *</label>
+                        <select
+                          required
+                          value={newSale.partId}
+                          onChange={e => {
+                            const pId = e.target.value;
+                            const found = parts.find(p => p.id === pId);
+                            let suggestedVal = "";
+                            if (found) {
+                              const c = calculateCosts(found);
+                              const q = Math.max(1, parseInt(newSale.quantity, 10) || 1);
+                              if (newSale.channel === "Particular") {
+                                suggestedVal = (c.retailPrice * q).toFixed(2);
+                              } else {
+                                const mp = calculateMarketplaceScenarios(c.unitCost, settings.mpTargetMargin || 40, "margin", "0");
+                                const matchSc = mp.scenarios.find(s =>
+                                  newSale.channel.includes("Premium") ? s.id === "premium" :
+                                  newSale.channel.includes("Mercado Livre") ? s.id === "clássico" :
+                                  s.id === "shopee_standard"
+                                );
+                                suggestedVal = ((matchSc ? matchSc.finalPrice : c.retailPrice) * q).toFixed(2);
+                              }
+                            }
+                            setNewSale(prev => ({ ...prev, partId: pId, saleValue: suggestedVal || prev.saleValue }));
+                          }}
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-[#18181b] text-slate-900 dark:text-zinc-100 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                        >
+                          <option value="">Selecione a peça cadastrada...</option>
+                          {parts.map(p => (
+                            <option key={p.id} value={p.id}>{p.name} {p.sku ? `(${p.sku})` : ''} — Custo: {formatCurrency(calculateCosts(p).unitCost)}</option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div className="md:col-span-3">
+                        <label className="block text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase tracking-wider mb-1.5">Meio de Venda *</label>
+                        <select
+                          value={newSale.channel}
+                          onChange={e => {
+                            const ch = e.target.value;
+                            const found = parts.find(p => p.id === newSale.partId);
+                            let updatedVal = newSale.saleValue;
+                            if (found) {
+                              const c = calculateCosts(found);
+                              const q = Math.max(1, parseInt(newSale.quantity, 10) || 1);
+                              if (ch === "Particular") {
+                                updatedVal = (c.retailPrice * q).toFixed(2);
+                              } else {
+                                const mp = calculateMarketplaceScenarios(c.unitCost, settings.mpTargetMargin || 40, "margin", "0");
+                                const matchSc = mp.scenarios.find(s =>
+                                  ch.includes("Premium") ? s.id === "premium" :
+                                  ch.includes("Mercado Livre") ? s.id === "clássico" :
+                                  s.id === "shopee_standard"
+                                );
+                                updatedVal = ((matchSc ? matchSc.finalPrice : c.retailPrice) * q).toFixed(2);
+                              }
+                            }
+                            setNewSale(prev => ({ ...prev, channel: ch, saleValue: updatedVal }));
+                          }}
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-[#18181b] text-slate-900 dark:text-zinc-100 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                        >
+                          <option value="Particular">Particular / Direto</option>
+                          <option value="Mercado Livre (Clássico)">Mercado Livre (Clássico)</option>
+                          <option value="Mercado Livre (Premium)">Mercado Livre (Premium)</option>
+                          <option value="Shopee">Shopee</option>
+                        </select>
+                      </div>
+
+                      <div className="md:col-span-1">
+                        <label className="block text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase tracking-wider mb-1.5">Qtd *</label>
+                        <input
+                          type="number"
+                          min="1"
+                          required
+                          value={newSale.quantity}
+                          onChange={e => {
+                            const q = Math.max(1, parseInt(e.target.value, 10) || 1);
+                            const oldQ = Math.max(1, parseInt(newSale.quantity, 10) || 1);
+                            const currTotal = parseNum(newSale.saleValue);
+                            const scaledVal = currTotal > 0 ? ((currTotal / oldQ) * q).toFixed(2) : newSale.saleValue;
+                            setNewSale(prev => ({ ...prev, quantity: q, saleValue: scaledVal }));
+                          }}
+                          className="w-full px-2.5 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-[#18181b] text-slate-900 dark:text-zinc-100 text-xs font-extrabold text-center focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                        />
+                      </div>
+
+                      <div className="md:col-span-2">
+                        <label className="block text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase tracking-wider mb-1.5">Valor Total (R$) *</label>
+                        <input
+                          type="text"
+                          required
+                          placeholder="0,00"
+                          value={newSale.saleValue}
+                          onChange={e => setNewSale(prev => ({ ...prev, saleValue: e.target.value }))}
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-[#18181b] text-emerald-400 text-xs font-black focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                        />
+                      </div>
+
+                      <div className="md:col-span-2">
+                        <label className="block text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase tracking-wider mb-1.5">Data da Venda *</label>
+                        <input
+                          type="date"
+                          required
+                          value={newSale.saleDate}
+                          onChange={e => setNewSale(prev => ({ ...prev, saleDate: e.target.value }))}
+                          className="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-[#18181b] text-slate-900 dark:text-zinc-100 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
+                      {previewSaleMetrics ? (
+                        <div className="flex flex-wrap items-center gap-4 text-xs bg-slate-50 dark:bg-[#18181b] px-4 py-2.5 rounded-xl border border-slate-200 dark:border-zinc-800">
+                          <span className="text-zinc-400">Custo Produção: <strong className="text-zinc-200">{formatCurrency(previewSaleMetrics.totalProdCost)}</strong></span>
+                          <span className="text-zinc-400">Taxas Canal: <strong className="text-red-400">- {formatCurrency(previewSaleMetrics.totalFees)}</strong></span>
+                          <span className="text-zinc-400">Lucro Líquido Estimado: <strong className={previewSaleMetrics.netProfit >= 0 ? "text-emerald-400" : "text-red-400"}>{formatCurrency(previewSaleMetrics.netProfit)} ({previewSaleMetrics.marginPct.toFixed(1)}%)</strong></span>
+                        </div>
+                      ) : (
+                        <span className="text-[11px] text-zinc-500">Selecione uma peça e o valor da venda para visualizar o lucro líquido automático.</span>
+                      )}
+
+                      <button
+                        type="submit"
+                        className="px-6 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 rounded-xl text-xs font-extrabold shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 shrink-0 transition-all"
+                      >
+                        <Icons.Check size={16} />
+                        {editingSaleId ? "Salvar Alterações" : "Registrar Venda"}
+                      </button>
+                    </div>
+                  </form>
+                </div>
+
+                {/* BARRA DE FILTROS DO DASHBOARD */}
+                <div className="bg-white dark:bg-[#121212] rounded-2xl border border-slate-200/80 dark:border-zinc-800 p-5 shadow-sm space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <span className="text-xs font-extrabold uppercase tracking-wider text-zinc-300 flex items-center gap-2">
+                      <Icons.Calendar size={15} className="text-orange-500" /> Filtros de Análise & Período
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {[
+                        { label: 'Hoje', days: 0 },
+                        { label: '7 dias', days: 6 },
+                        { label: '30 dias', days: 29 },
+                        { label: '90 dias', days: 89 }
+                      ].map(preset => (
+                        <button
+                          key={preset.label}
+                          type="button"
+                          onClick={() => {
+                            setSalesFilterStart(getDaysAgoISO(preset.days));
+                            setSalesFilterEnd(getTodayISO());
+                          }}
+                          className="px-3 py-1 rounded-lg bg-slate-100 dark:bg-[#18181b] hover:bg-orange-500 hover:text-zinc-950 text-[11px] font-bold text-zinc-300 border border-slate-200 dark:border-zinc-800 transition-colors"
+                        >
+                          {preset.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div>
+                      <label className="block text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-1">Data Inicial</label>
+                      <input
+                        type="date"
+                        value={salesFilterStart}
+                        onChange={e => setSalesFilterStart(e.target.value)}
+                        className="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#18181b] text-xs font-bold text-zinc-100"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-1">Data Final</label>
+                      <input
+                        type="date"
+                        value={salesFilterEnd}
+                        onChange={e => setSalesFilterEnd(e.target.value)}
+                        className="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#18181b] text-xs font-bold text-zinc-100"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-1">Filtrar por Produto</label>
+                      <select
+                        value={salesFilterPartId}
+                        onChange={e => setSalesFilterPartId(e.target.value)}
+                        className="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#18181b] text-xs font-bold text-zinc-100"
+                      >
+                        <option value="ALL">Todos os Produtos</option>
+                        {parts.map(p => (
+                          <option key={p.id} value={p.id}>{p.name}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold text-zinc-500 uppercase tracking-wider mb-1">Meio de Venda</label>
+                      <select
+                        value={salesFilterChannel}
+                        onChange={e => setSalesFilterChannel(e.target.value)}
+                        className="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#18181b] text-xs font-bold text-zinc-100"
+                      >
+                        <option value="ALL">Todos os Canais</option>
+                        <option value="Particular">Particular / Direto</option>
+                        <option value="Mercado Livre">Mercado Livre (Todos)</option>
+                        <option value="Shopee">Shopee</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                {/* CARDS DE KPI COM COMPARATIVO DE PERÍODO */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                  <div className="bg-white dark:bg-[#121212] rounded-2xl border border-slate-200/80 dark:border-zinc-800 p-5 shadow-sm space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Faturamento Bruto</span>
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${revDelta >= 0 ? 'bg-emerald-500/15 text-emerald-400' : 'bg-red-500/15 text-red-400'}`}>
+                        {revDelta >= 0 ? '▲' : '▼'} {Math.abs(revDelta).toFixed(1)}%
+                      </span>
+                    </div>
+                    <div className="text-2xl font-black text-slate-900 dark:text-white">{formatCurrency(currStats.revenue)}</div>
+                    <p className="text-[11px] text-zinc-500">Período anterior: {formatCurrency(prevStats.revenue)}</p>
+                  </div>
+
+                  <div className="bg-white dark:bg-[#121212] rounded-2xl border border-emerald-500/30 p-5 shadow-sm space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Lucro Líquido Real</span>
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${profDelta >= 0 ? 'bg-emerald-500/15 text-emerald-400' : 'bg-red-500/15 text-red-400'}`}>
+                        {profDelta >= 0 ? '▲' : '▼'} {Math.abs(profDelta).toFixed(1)}%
+                      </span>
+                    </div>
+                    <div className="text-2xl font-black text-emerald-400">{formatCurrency(currStats.profit)}</div>
+                    <p className="text-[11px] text-zinc-500">Anterior: {formatCurrency(prevStats.profit)} • Taxas: {formatCurrency(currStats.fees)}</p>
+                  </div>
+
+                  <div className="bg-white dark:bg-[#121212] rounded-2xl border border-slate-200/80 dark:border-zinc-800 p-5 shadow-sm space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Peças Vendidas</span>
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${unitDelta >= 0 ? 'bg-emerald-500/15 text-emerald-400' : 'bg-red-500/15 text-red-400'}`}>
+                        {unitDelta >= 0 ? '▲' : '▼'} {Math.abs(unitDelta).toFixed(1)}%
+                      </span>
+                    </div>
+                    <div className="text-2xl font-black text-orange-400">{currStats.units} <span className="text-xs font-bold text-zinc-400">un</span></div>
+                    <p className="text-[11px] text-zinc-500">{currStats.orders} pedido(s) • Anterior: {prevStats.units} un</p>
+                  </div>
+
+                  <div className="bg-white dark:bg-[#121212] rounded-2xl border border-slate-200/80 dark:border-zinc-800 p-5 shadow-sm space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Ticket Médio / Peça</span>
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-zinc-800 text-zinc-300">
+                        Margem {currStats.revenue > 0 ? ((currStats.profit / currStats.revenue) * 100).toFixed(1) : 0}%
+                      </span>
+                    </div>
+                    <div className="text-2xl font-black text-slate-900 dark:text-white">{formatCurrency(avgTicket)}</div>
+                    <p className="text-[11px] text-zinc-500">Custo total produção: {formatCurrency(currStats.cost)}</p>
+                  </div>
+                </div>
+
+                {/* GRÁFICO 1: COMPARAÇÃO DE PERÍODOS (ATUAL VS ANTERIOR) */}
+                <div className="bg-white dark:bg-[#121212] rounded-2xl border border-slate-200/80 dark:border-zinc-800 p-6 shadow-sm space-y-5">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                      <h3 className="text-base font-bold text-slate-900 dark:text-zinc-100 flex items-center gap-2">
+                        <Icons.BarChart size={18} className="text-orange-500" /> Comparativo de Períodos ({diffDays} dias)
+                      </h3>
+                      <p className="text-xs text-zinc-400 mt-0.5">
+                        Comparando <strong>{salesFilterStart} a {salesFilterEnd}</strong> contra o período anterior (<strong>{prevStartStr} a {prevEndStr}</strong>)
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2 bg-slate-100 dark:bg-[#18181b] p-1 rounded-xl border border-slate-200 dark:border-zinc-800">
+                      {[
+                        { id: 'revenue', label: 'Faturamento' },
+                        { id: 'profit', label: 'Lucro Líquido' },
+                        { id: 'units', label: 'Qtd Peças' }
+                      ].map(m => (
+                        <button
+                          key={m.id}
+                          type="button"
+                          onClick={() => setSalesChartMetric(m.id)}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                            salesChartMetric === m.id ? 'bg-orange-500 text-zinc-950 shadow' : 'text-zinc-400 hover:text-zinc-200'
+                          }`}
+                        >
+                          {m.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-5 text-xs">
+                    <span className="flex items-center gap-2 font-bold text-zinc-200">
+                      <span className="w-3 h-3 rounded-sm bg-orange-500 inline-block" /> Período Selecionado
+                    </span>
+                    <span className="flex items-center gap-2 font-bold text-zinc-400">
+                      <span className="w-3 h-3 rounded-sm bg-zinc-600 inline-block" /> Período Anterior
+                    </span>
+                  </div>
+
+                  <div className="h-56 flex items-end gap-2 pt-6 pb-2 px-2 border-b border-zinc-800 overflow-x-auto">
+                    {timelineBuckets.map((b, idx) => {
+                      const currHeightPct = Math.max(2, Math.round((Math.max(0, b.curr) / maxChartVal) * 100));
+                      const prevHeightPct = Math.max(2, Math.round((Math.max(0, b.prev) / maxChartVal) * 100));
+                      const formatTip = (v) => salesChartMetric === 'units' ? `${v} un` : formatCurrency(v);
+
+                      return (
+                        <div key={idx} className="flex-1 min-w-[26px] h-full flex flex-col justify-end items-center group relative">
+                          <div className="w-full flex items-end justify-center gap-1 h-44">
+                            <div
+                              style={{ height: `${prevHeightPct}%` }}
+                              title={`Anterior (${b.label}): ${formatTip(b.prev)}`}
+                              className="w-2.5 sm:w-3 bg-zinc-700/80 hover:bg-zinc-500 rounded-t transition-all"
+                            />
+                            <div
+                              style={{ height: `${currHeightPct}%` }}
+                              title={`Atual (${b.label}): ${formatTip(b.curr)}`}
+                              className="w-2.5 sm:w-3 bg-orange-500 hover:bg-orange-400 rounded-t transition-all shadow-sm shadow-orange-500/30"
+                            />
+                          </div>
+                          <span className="text-[9px] font-mono text-zinc-500 mt-2 truncate">{b.label}</span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* GRÁFICOS 2 E 3: MEIOS DE VENDA & RANKING DE PEÇAS */}
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  {/* DESEMPENHO POR MEIO DE VENDA */}
+                  <div className="bg-white dark:bg-[#121212] rounded-2xl border border-slate-200/80 dark:border-zinc-800 p-6 shadow-sm space-y-5">
+                    <div>
+                      <h3 className="text-base font-bold text-slate-900 dark:text-zinc-100">Vendas por Meio / Canal</h3>
+                      <p className="text-xs text-zinc-400 mt-0.5">Comparativo de receita, volume e lucro líquido entre canais.</p>
+                    </div>
+
+                    <div className="space-y-4">
+                      {channelGroups.map(ch => {
+                        const sharePct = currStats.revenue > 0 ? (ch.revenue / currStats.revenue) * 100 : 0;
+                        return (
+                          <div key={ch.key} className="p-4 rounded-2xl bg-slate-50 dark:bg-[#18181b] border border-slate-200 dark:border-zinc-800 space-y-2.5">
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-2.5">
+                                <span className="w-3 h-3 rounded-full" style={{ backgroundColor: ch.color }} />
+                                <span className="text-sm font-extrabold text-zinc-100">{ch.label}</span>
+                                <span className="text-[11px] font-bold text-zinc-500">({ch.units} un)</span>
+                              </div>
+                              <span className="text-xs font-black text-zinc-300">{sharePct.toFixed(1)}%</span>
+                            </div>
+
+                            <div className="w-full h-2.5 rounded-full bg-zinc-800 overflow-hidden">
+                              <div
+                                className="h-full rounded-full transition-all duration-500"
+                                style={{ width: `${sharePct}%`, backgroundColor: ch.color }}
+                              />
+                            </div>
+
+                            <div className="flex items-center justify-between text-xs pt-0.5">
+                              <span className="text-zinc-400">Faturamento: <strong className="text-zinc-200">{formatCurrency(ch.revenue)}</strong></span>
+                              <span className="text-zinc-400">Lucro Líquido: <strong className={ch.profit >= 0 ? "text-emerald-400" : "text-red-400"}>{formatCurrency(ch.profit)}</strong></span>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* RANKING DE PEÇAS MAIS VENDIDAS */}
+                  <div className="bg-white dark:bg-[#121212] rounded-2xl border border-slate-200/80 dark:border-zinc-800 p-6 shadow-sm space-y-5">
+                    <div>
+                      <h3 className="text-base font-bold text-slate-900 dark:text-zinc-100">Desempenho por Peça / Produto</h3>
+                      <p className="text-xs text-zinc-400 mt-0.5">Top produtos ordenados por {salesChartMetric === 'revenue' ? 'faturamento' : salesChartMetric === 'profit' ? 'lucro líquido' : 'unidades vendidas'}.</p>
+                    </div>
+
+                    {partRanking.length === 0 ? (
+                      <div className="h-48 flex items-center justify-center text-xs text-zinc-500 border border-dashed border-zinc-800 rounded-2xl">
+                        Nenhuma venda encontrada para os filtros selecionados.
+                      </div>
+                    ) : (
+                      <div className="space-y-3.5">
+                        {partRanking.map((item, idx) => {
+                          const val = Math.max(0, item[salesChartMetric]);
+                          const barPct = Math.round((val / maxPartVal) * 100);
+                          return (
+                            <div key={idx} className="space-y-1.5">
+                              <div className="flex items-center justify-between text-xs">
+                                <div className="truncate pr-2">
+                                  <span className="font-extrabold text-zinc-100">{idx + 1}. {item.name}</span>
+                                  {item.sku && <span className="ml-2 text-[10px] font-mono text-zinc-500">[{item.sku}]</span>}
+                                </div>
+                                <div className="shrink-0 text-right">
+                                  <span className="font-black text-orange-400">
+                                    {salesChartMetric === 'units' ? `${item.units} un` : formatCurrency(item[salesChartMetric])}
+                                  </span>
+                                  <span className="text-[10px] text-zinc-500 ml-2">({item.units} un • Lucro: {formatCurrency(item.profit)})</span>
+                                </div>
+                              </div>
+                              <div className="w-full h-2.5 rounded-full bg-zinc-800 overflow-hidden">
+                                <div
+                                  className="h-full rounded-full bg-gradient-to-r from-orange-500 to-emerald-400 transition-all duration-500"
+                                  style={{ width: `${barPct}%` }}
+                                />
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* HISTÓRICO DETALHADO DE VENDAS DO PERÍODO */}
+                <div className="bg-white dark:bg-[#121212] rounded-2xl border border-slate-200/80 dark:border-zinc-800 overflow-hidden shadow-sm">
+                  <div className="p-5 border-b border-slate-100 dark:border-zinc-800 flex items-center justify-between">
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-zinc-100">Histórico de Vendas Filtradas ({currentSales.length})</h3>
+                  </div>
+
+                  {currentSales.length === 0 ? (
+                    <div className="p-10 text-center text-xs text-zinc-500">
+                      Nenhuma venda registrada neste período. Use o formulário acima para lançar sua primeira venda!
+                    </div>
+                  ) : (
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left border-collapse">
+                        <thead>
+                          <tr className="border-b border-zinc-800 text-[10px] font-extrabold uppercase tracking-wider text-zinc-400 bg-zinc-900/40">
+                            <th className="py-3.5 px-4">Data</th>
+                            <th className="py-3.5 px-4">Peça / Produto</th>
+                            <th className="py-3.5 px-4">Meio de Venda</th>
+                            <th className="py-3.5 px-4 text-center">Qtd</th>
+                            <th className="py-3.5 px-4 text-right">Valor Venda</th>
+                            <th className="py-3.5 px-4 text-right">Custo + Taxas</th>
+                            <th className="py-3.5 px-4 text-right">Lucro Líquido</th>
+                            <th className="py-3.5 px-4 text-right">Ações</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-zinc-800/70 text-xs">
+                          {currentSales.map(s => (
+                            <tr key={s.id} className="hover:bg-zinc-900/40 transition-colors">
+                              <td className="py-3.5 px-4 font-mono text-zinc-300 whitespace-nowrap">
+                                {s.saleDate.split('-').reverse().join('/')}
+                              </td>
+                              <td className="py-3.5 px-4 font-bold text-zinc-100">
+                                {s.metrics.partName}
+                                {s.metrics.partSku && <span className="ml-2 text-[10px] font-mono text-orange-400">[{s.metrics.partSku}]</span>}
+                              </td>
+                              <td className="py-3.5 px-4">
+                                <span className={`px-2.5 py-1 rounded-lg text-[10px] font-extrabold ${
+                                  s.channel === 'Particular'
+                                    ? 'bg-orange-500/15 text-orange-400'
+                                    : s.channel.startsWith('Mercado Livre')
+                                    ? 'bg-amber-500/15 text-amber-300'
+                                    : 'bg-red-500/15 text-red-400'
+                                }`}>
+                                  {s.channel}
+                                </span>
+                              </td>
+                              <td className="py-3.5 px-4 text-center font-extrabold text-zinc-200">{s.metrics.qty}</td>
+                              <td className="py-3.5 px-4 text-right font-extrabold text-zinc-100">{formatCurrency(s.metrics.grossValue)}</td>
+                              <td className="py-3.5 px-4 text-right text-zinc-400">
+                                {formatCurrency(s.metrics.totalProdCost + s.metrics.totalFees)}
+                              </td>
+                              <td className={`py-3.5 px-4 text-right font-black ${s.metrics.netProfit >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
+                                {formatCurrency(s.metrics.netProfit)}
+                              </td>
+                              <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setEditingSaleId(s.id);
+                                    setNewSale({
+                                      partId: s.partId,
+                                      quantity: s.quantity,
+                                      channel: s.channel,
+                                      saleValue: s.saleValue.toString(),
+                                      saleDate: s.saleDate,
+                                      notes: s.notes || ""
+                                    });
+                                  }}
+                                  className="p-1.5 text-zinc-400 hover:text-orange-400"
+                                  title="Editar Venda"
+                                >
+                                  <Icons.Pencil size={14} />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setDeleteModal({ isOpen: true, type: 'sales', id: s.id, title: `Venda de ${s.metrics.partName}` })}
+                                  className="p-1.5 text-zinc-500 hover:text-red-500"
+                                  title="Excluir Venda"
+                                >
+                                  <Icons.Trash size={14} />
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+              </div>
             );
           })()}
 
